@@ -24,7 +24,8 @@
 
 CC = gcc
 
-DEBUG = -02 -Wall
+
+DEBUG = -O2 -Wall
 
 SELF = basic.mk
 
