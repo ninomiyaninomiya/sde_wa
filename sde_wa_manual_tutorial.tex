@@ -1,0 +1,2142 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, bm}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amscd}
+\usepackage{enumerate}
+\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{theorem}
+\usepackage{moreverb}
+\usepackage{ascmac}
+\usepackage{colortbl}
+\usepackage{listings}
+
+\newcommand{\card}{\mbox{\rm{card}}}
+\newcommand{\grad}{\mbox{\rm{grad}}}
+\newcommand{\bhline}[1]{\noalign{\hrule height #1}}
+\newcommand{\bvline}[1]{\vrule width #1}
+
+\def\MC{{\rm MC}}
+\def\QMC{{\rm QMC}}
+\def\Rset{{\mathbb R}}
+%\def\EMn#1#2{#1^{({\rm EM}),#2}}
+\def\EMn#1{#1^{({\rm EM})}}
+\def\NN#1{#1^{({\rm NN})}}
+\def\NV#1#2{#1^{({\rm NV}), #2}}
+
+\newtheorem{notation}{Notation}
+\newtheorem{remark}{Remark}
+\begin{document}
+
+\title{Tutorials of SDE Weak Approximation Library 
+(SDE\_WA)
+\thanks{This research was partly supported by 
+Center for Advanced Research in Finance at Graduate School of Economics, 
+the University of Tokyo and 
+by the Grant-in-Aid for Young Scientists(B) of Japan Society for the 
+Promotion of Science, 23730297, 2011.}
+}
+\author{Mariko Ninomiya\thanks{Graduate School of Economics, the University of 
+Tokyo}}
+\date{December 1, 2011}
+\maketitle
+
+\newpage
+\section{Problems : SDEs and weak approximation}
+We consider a diffusion process 
+$X(t,x)=\left(X^1(t,x), \dots, X^N(t,x)\right)$ written in 
+the form of
+\begin{equation}\label{SDE_STR}
+    X^j(t,x)=x_j+\int_0^tV^j_0\left(X(s,x)\right)\,{\mathrm d}s+
+\sum_{i=1}^{d}\int_{0}^{t}V^j_i\left(X(s,x)\right)\circ\,{\mathrm d}B^i(s) 
+\end{equation}
+for $j=1,\dots, N$ where $V_i\in C^\infty_b(\mathbb{R}^N; \mathbb{R}^N)$, 
+$(B^1(t), \dots, B^d(t))$ is a $d$-dimensional standard Brownian motion, and  
+$\circ\, dB^i(s)$ denotes Stratonovich integral.  
+Here $V_i=\left(V^1_i, \dots, V^N_i\right)$ with 
+$V^j_i:\mathbb{R}^N\rightarrow\mathbb{R}, C^\infty_b$-class. 
+
+Alternatively it can be 
+written with Ito integral as 
+\begin{equation}\label{SDE_ITO}
+X^j(t,x)=x_j+\int_{0}^{t}\tilde V^j_0(X(s,x))\,{\mathrm d}s
++\sum_{i=1}^d\int_{0}^{t}V^j_i(X(s,x))\,{\mathrm d}B(s),
+\end{equation}
+\noindent where 
+\begin{equation}\label{ITO_STR_CONV}
+\tilde{V}_0^j(X(s,x))=V_0^j(X(s,x))
++\frac{1}{2}\sum_{k=1}^{N}\sum_{i=1}^{d}V_i^k(X(s,x))
+\frac{\partial V_i^j}{\partial x_k}(X(s,x)).
+\end{equation}
+If there exists a family 
+$\left\{X^\delta(\cdot,\cdot)\right\}_{\delta>0}$ of 
+random variables which has constants 
+$K$ and $\delta_0$ such that for an arbitrary $\delta\in(0,\delta_0)$ 
+\begin{equation*}
+\left|
+E[(f(X(T,x)))]-E[f(X^\delta(T,x))]
+\right|
+\leq 
+K\delta^p,
+\end{equation*}
+then the family $\left\{X^\delta(\cdot, \cdot)\right\}_{\delta>0}$ 
+is said to be $p$-th order weak approximation of 
+$X$. 
+%If there exists a diffusion process $Y(t,x)$ which has constants  
+%$K$ and $p$ such that 
+%\begin{equation*}
+%\left|E[(f(X(T,x)))]-E[f(Y(T,x))]\right|
+%\leq K\delta^p,
+%\end{equation*}
+%then $Y$ is said to be $p$-th order weak approximation of 
+%$X$. Here $\delta_0$ is a maximum of intervals 
+%of partition of $[0,T]$.  
+
+The SDE Weak Approximation Library (SDE
+\_WA) deals with so-called ``simulation approach'' to this problem.
+
+\subsection{Simulation schemes : Euler--Maruyama and Kusuoka--Lyons--Victoir}
+Our purpose is approximating $E\left[f\left(X(T,x)\right)\right]$ 
+by simulation where $f$ is a Lipschitz continuous function.  \\
+\begin{notation}
+$\exp{(V)}x$ denotes the solution at time 1 of the ODE
+\begin{equation*}
+\frac{{\mathrm d}z_t}{{\mathrm d}t}=V\left(z_t\right)
+, \quad z_0=x.
+\end{equation*}
+\end{notation}
+The procedure of approximation of $E\left[f\left(X(T,x)\right)\right]$ 
+by simulation can be described as follows:
+\begin{enumerate}
+\item Construct a family 
+$\left\{X^{({\rm alg}), n}_{t_k}\right\}_{k=0,1,\dots, n}$ of 
+random variables which approximates $X(T,x)$ 
+with partitioning $\left(t_0, t_1,\dots, t_{n}\right)$ 
+of $[0,T]$ where $0=t_0<t_1<\cdots <t_n=T$.  
+\item Take $f\left(X^{({\rm alg}),n}_T\right)$ for one sample. (: $n$-step calculation)
+\item Itterate calculation of $f\left(X^{({\rm alg}),n}_T\right)$ for $M$ samples.
+\item Take the average of result of cauculation of 
+$f\left(X^{({\rm alg}),n}_T\right)$ for $M$ samples.
+\end{enumerate}
+%We construct a family $\left\{X^{({\rm alg}), n}_{t_k}\right\}_{k=0,1,\dots, n}%$ of 
+%random variables which approximates $X(T,x)$ 
+%with partitioning $\{t_0, t_1,\dots, t_{n}\}$ 
+%of $[0,T]$ where $0=t_0<t_1<\cdots <t_n=T$.  
+%Then, we take $f\left(X^{({\rm alg}),n}_T\right)$.  
+%This procedure of calculation 
+%is itterated for $M$ samples. The average of result is 
+%the approximation of $E\left[f\left(X(T,x)\right)\right]$.  \\
+
+A family $\left\{X^{({\rm alg}), n}_{t_k}\right\}_{k=0,1,\dots, n}$ of 
+random variables is represented and constructed as follows:
+\begin{equation*}\begin{split}
+X^{({\rm alg}), n}_0&=x,\\
+X^{({\rm alg}), n}_{t_k}
+&=F\left(t_k, X^{({\rm alg}), n}_{t_{k-1}}, S\left(t_k\right)\right)
+\end{split}\end{equation*}
+where $F : (0,T]\times \Rset^N \times \Rset^{D(d)} \rightarrow \Rset^N$ 
+is a function determined by each algorithm.  
+Here $D(d)$ is the number of random variables included in 
+one-step calculation of each algorithm.  
+\begin{equation}\label{dim_sp}
+D(d)=\begin{cases}
+d &\text{if}\quad\text{EM}\\
+d+1 &\text{if}\quad\text{NV}\\
+2d &\text{if}\quad\text{NN}\\
+\end{cases}
+\end{equation}
+Let $\Delta t_k=t_k-t_{k-1}$.
+\begin{itemize}
+\item EM algorithm (order of approx.: $1$)\\
+\begin{equation*}
+F\left(t_k, y, S\left(t_k\right)\right)
+=y +\Delta t_k\tilde{V}_0
+    \left(y\right)+\sqrt{\Delta t_k}\sum_{i=1}^d
+    V_i\left(y\right)Z^i_k
+\end{equation*}
+where $S\left(t_k\right)=\left\{Z^1_k,\dots, Z^d_k\right\}$ with 
+$S\left(t_1\right),\dots, S\left(t_n\right) \sim_{i.i.d} N_d(0,1)$ 
+\item NV algorithm (order of approx.: $2$)\\
+This algorithm is based on the Kusuoka approximation which is called 
+Kusuoka--Lyons--Victoir approximarion or KLV approximation in some 
+papers. 
+\begin{equation*}\begin{split}
+&F\left(t_k, y, S\left(t_k\right)\right)\\
+=&{\small \begin{cases}
+\exp\left(\frac{\Delta t_kV_0}{2}\right)
+\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)
+\exp\left(\sqrt{\Delta t_k}Z^2_kV_2\right)
+\cdots\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)
+\exp\left(\frac{\Delta t_kV_0}{2}\right)y,\\
+\hspace{12cm}\text{if}\, \Lambda_k=+1\\
+\exp\left(\frac{\Delta t_kV_0}{2}\right)
+\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)
+\exp\left(\sqrt{\Delta t_k}Z^{d-1}_kV_{d-1}\right)
+\cdots\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)
+\exp\left(\frac{\Delta t_kV_0}{2}\right)y,\\
+\hspace{12cm}\text{if}\, \Lambda_k=-1,
+\end{cases}}
+\end{split}
+\end{equation*}
+where $S\left(t_k\right)
+=\left\{\Lambda_k, Z^1_k,\dots, Z^d_k\right\}$,  
+$S\left(t_1\right),\dots S\left(t_n\right)$ are $n$ 
+independent random variables such that $\Lambda_k$ is a Bernoulli random 
+variable independent of $Z_k\sim N_d(0,1)$.  
+
+For $\exp\left(sV_i\right)\cdot$ which does not have an explicit form, 
+it is approximated by numerical integration (the Runge--Kutta method) 
+of order $5$ or $7$.  
+
+The advantages of using explicit forms of $\exp\left(sV_i\right)\cdot$'s are:
+\begin{enumerate}
+\item problems related to singularities caused by numerical methods 
+(e.g. violation of the domain) can be avoided 
+\item calculation can be speeded up.
+\end{enumerate}
+\item NN algorithm (order of approx.: $2$)\\
+This algorithm is based on the Kusuoka approximation as the NV algorithm.
+\begin{equation*}
+F\left(t_k, y, S\left(t_k\right)\right)
+=\small 
+\exp\left(
+	\frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}S^i_{1,k}V_i
+	\right)
+	\exp\left(
+	\frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}{S^i_{2,k}}V_i
+	\right)y
+\end{equation*}
+\end{itemize}
+where $S\left(t_k\right)=\left\{S^1_{1,k}, S^2_{1,k},\dots, S^d_{1,k}, 
+S^1_{2,k}, S^2_{2,k},\dots, S^d_{2,k}\right\}$ is a family random variables 
+constructed by 
+   \begin{equation}
+      \begin{pmatrix}
+	S^i_{1,k} \\
+	S^i_{2,k}
+      \end{pmatrix}=
+      \begin{pmatrix}
+	1/2 & 1/\sqrt{2} \\
+	1/2 & -1/\sqrt{2}
+      \end{pmatrix}
+      \begin{pmatrix}
+	\eta^i_{1,k} \\
+	\eta^i_{2,k}
+      \end{pmatrix},\quad
+      \text{where $\eta^i_{j,k}\mathop{\sim}^{i.i.d.} N(0,1)$.}
+    \end{equation}
+$\exp(W)\cdot$ is approximated by numerical integration (the Runge--Kutta method) 
+of order $5$ or $7$ 
+where $W=\frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}S^i_{j,k}V_i$, 
+$j=1,2$.  
+\subsection{Romberg extrapolation}
+Under some conditions,
+combination of $p$-th-order weak approximation with $2n$ partitions and 
+that with $n$ partitions raises the order to $p+1$.  
+More precisely,   
+\begin{equation*}
+\frac{2^p}{2^p-1}E\left[f\left(X^{({\rm ord} p),2n}_T\right)\right]
+-\frac{1}{2^p-1}E\left[f\left(X^{({\rm ord} p),n}_T\right)\right]
+\end{equation*}
+attains $(p+1)$-st order weak approximation. \\
+
+Since the coefficients are determined depending on 
+the order of naive approximation scheme, 
+we hasve to take account of the order of each scheme when applying the Romberg 
+extrapolation. 
+\begin{equation*}\begin{split}
+\text{EM}\quad\Longrightarrow\quad &\frac{2^p}{2^p-1}=2, 
+\quad\frac{1}{2^p-1}=1\\
+\text{NV or NN}\quad\Longrightarrow\quad &\frac{2^p}{2^p-1}=\frac{4}{3}, 
+\quad\frac{1}{2^p-1}=\frac{1}{3}
+\end{split}\end{equation*}
+The order $m$ of the Runge--Kutta method which may be applied in the NV 
+algorithm and which is definitely applied in the NN algorithm 
+depends on the order $p$ of the approximation.  
+\begin{equation*}\begin{split}
+\text{naive NV or naive NN ($p=2$)}\quad\Longrightarrow\quad & m=5 \\
+\text{[NV or NN] + Rom. ($p=2+1=3$)}\quad\Longrightarrow\quad & m=7
+\end{split}\end{equation*} 
+\newpage
+\section{Data types and Functions}
+Since all data types and functions introduced here 
+are declared in the header file {\tt <sde\_wa.h>}, 
+they can be used by writing \\
+\begin{center}
+\verb+#include <sde_wa.h>+
+\end{center}
+In this section, we briefly introduce data types and functions which are 
+to be directly involved in programming.  
+\subsection{Data types}
+\begin{enumerate}[(i)]
+\item {\tt SDE\_WA\_SYSTEM}\\
+This is a data type whose members give 
+information related to the considered SDE as shown below:
+\begin{itemize}
+\item {\tt enum SDE\_type sde\_type}\\
+--- {\tt ITO} or {\tt STR} : the form of the considered SDE
+\item {\tt int (**V)(const double y[], double dy[], void *params);} \\
+--- a pointer to an array of function pointers of 
+$V_0 (\tilde{V}_0), V_1,\dots, V_d$
+\item {\tt int (**drift\_corrector)(const double y[], double *dVdy[],} \\
+\hspace{5.3cm} {\tt void *params);}\\
+--- a pointer to an array of function pointers of 
+$\frac{\partial V_0(y)}{\partial y}$, 
+$\frac{\partial V_1(y)}{\partial y}$, $\dots$, 
+$\frac{\partial V_d(y)}{\partial y}$. 
+\item {\tt int (**exp\_sV)(double s, const double y[], double exp\_sVy[],}\\ 
+\hspace{3cm} {\tt void *params);}\\
+----- a pointer to an array of function pointers of explicit forms of 
+$\exp\left(sV_0\right)y$, 
+$\exp\left(sV_1\right)y$, $\dots$, $\exp\left(sV_d\right)y$
+\item {\tt int dim\_y;}\\
+----- $=N$ in~\eqref{SDE_STR} : spacial dimension 
+\item {\tt int dim\_BM;}\\
+----- $=d$ in~\eqref{SDE_STR} : dimension of Brownian motion
+\item {\tt void *params;}\\
+----- a pointer to an array of parameters in~\eqref{SDE_STR}
+\end{itemize}
+\begin{remark}\label{rem_vec_field}
+It should be remarked that $V_0$($\tilde{V}_0$), $V_1, \dots, V_d$ 
+determine an SDE.  
+\end{remark}
+\begin{remark}\label{rem_drift_corrector}
+It should be noticed from Table\ref{tbl_drift_corrector_1} 
+and Table\ref{tbl_drift_corrector_nv} that 
+there are some cases in which 
+it is possible to avoid defining functions corresponding to 
+$\frac{\partial V_i(y)}{\partial y}$.  
+$\frac{\partial V_i(y)}{\partial y}$ in these tables indicates that 
+the corresponding function has to be defined while 
+{\tt NULL} does that it is not needed.  
+Of course, it would not be a problem 
+to let {\tt drift\_corrector[}$i${\tt ]=}
+$\frac{\partial V_i(y)}{\partial y}$ by giving definition of 
+$\frac{\partial V_i(y)}{\partial y}$, 
+even if {\tt drift\_corrector[}$i${\tt ]=NULL} 
+in Table\ref{tbl_drift_corrector_1} and Table\ref{tbl_drift_corrector_nv}.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l!{\bvline{1.3pt}}l|l|}
+\hline
+alg. & {\tt sde\_type=ITO} & {\tt sde\_type=STR}  \\
+\bhline{1.3pt}
+EM & {\tt drift\_corrector[0]=NULL}  & {\tt drift\_corrector[0]=NULL} \\
+ & {\tt drift\_corrector[}$i${\tt ]=NULL} & {\tt drift\_corrector[}$i${\tt ]=}$\frac{\partial V_i(y)}{\partial y}$\\
+\hline
+%NV & {\tt drif\_corrector[0]=NULL} & {\tt drift\_corrector[0]=NULL}\\
+% & {\tt drift\_corrector[}$i${\tt ]=}$\frac{\partial V_i(y)}{\partial y}$ & 
+%{\tt drift\_corrector[}$i${\tt ]=NULL}\\
+%\hline
+NN & {\tt drif\_corrector[0]=NULL} & {\tt drift\_corrector[0]=NULL}\\
+ & {\tt drift\_corrector[}$i${\tt ]=}$\frac{\partial V_i(y)}{\partial y}$ & 
+{\tt drift\_corrector[}$i${\tt ]=NULL}\\
+\hline
+\end{tabular}
+\caption{{\tt drift\_corrector} and combinations 
+of algorithms(EM, NN) and {\tt sde\_type}($i=1,\dots, d$)}
+\label{tbl_drift_corrector_1}
+\end{center}
+\end{table}
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l!{\bvline{1.3pt}}l|l|}
+\hline
+explicit form & {\tt sde\_type=ITO} & {\tt sde\_type=STR}  \\
+\bhline{1.3pt}
+{\tt exp\_sV[0]=NULL} &  {\tt drift\_corrector[0]=NULL} 
+&{\tt drift\_corrector[0]=NULL} \\
+ & {\tt drift\_corrector[}{\tt i]=}$\frac{\partial V_i(y)}{\partial y}$ 
+& {\tt drift\_corrector[}$i${\tt ]=NULL}\\
+\hline
+{\tt exp\_sV[0]=}$\frac{\partial V_0(y)}{\partial y}$ & 
+\multicolumn{2}{c|}{{\tt drift\_corrector[0]=NULL}} \\
+ & \multicolumn{2}{c|}{{\tt drift\_corrector[}$i${\tt ]=NULL}}\\
+\hline
+\end{tabular}
+\end{center}
+\caption{{\tt drift\_corrector} for NV ($i=1,\dots, d$)}
+\label{tbl_drift_corrector_nv}
+\end{table}
+\end{remark}
+\begin{remark}
+The NV algorithm is based on a Stratonovich SDE.  
+If the considered SDE is written in Ito form, then 
+we have to convert it by ourselves 
+to Startonovich form in order to 
+check the existence of the explicit form of 
+$\exp\left(sV_0\right)y$.   \\
+\end{remark}
+\begin{remark} 
+Though use of explicit forms of 
+$\exp\left(sV_0\right)y$,\dots, $\exp\left(sV_d\right)y$ 
+effectively speeds up the NV algorithm, 
+they should not necessarily exist.  
+For such $\exp\left(sV_i\right)y$ which does not have an explicit form, 
+we let {\tt exp\_sV[}$i${\tt ]=NULL}.  
+
+Also, explicit forms are only used in the NV algorithm.  Therefore, 
+all elements of {\tt exp\_sV} can be {\tt NULL} for the EM scheme or 
+the NN algorithm. 
+The correspondence is summarised in 
+Table\ref{tbl_explicit_forms}.  
+
+It would not make any difference 
+to let {\tt exp\_sV[}$i${\tt ]=}
+$\exp\left(sV_i\right)y$ by giving definition of 
+$\exp\left(sV_i\right)y$ for {\tt exp\_sV[}$i${\tt ]=NULL} 
+in Table\ref{tbl_explicit_forms}.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l!{\bvline{1.3pt}}l|l|}
+\hline
+alg. & $\exp(sV_i)y$: exist & $\exp(sV_i)y$: not exist\\
+\bhline{1.3pt}
+EM & \multicolumn{2}{c|}{{\tt exp\_sV[}$i${\tt ]=NULL}}\\
+\hline
+NV & {\tt exp\_sV[}$i${\tt ]=}$\exp\left(sV_i\right)y$ & 
+{\tt exp\_sV[}$i${\tt ]=NULL}\\
+\hline
+NN & \multicolumn{2}{c|}{{\tt exp\_sV[}$i${\tt ]=NULL}}\\
+\hline
+\end{tabular}
+\caption{existence or use of {\tt exp\_sV}}
+\label{tbl_explicit_forms}
+\end{center}
+\end{table}
+\end{remark}
+
+\item {\tt SDE\_WA\_SLTN}\\
+This is a data type which describes a one-step calculator.  
+Since any members of this object are never directly touched by users, 
+we skip explanation of them.  (Refere to the manual if needed.)
+\end{enumerate}
+
+\subsection{Functions for allocation/instantiation of SDE system
+ and one-step calculator object}
+\begin{enumerate}[(i)]
+\item Function: {\tt SDE\_WA\_SYSTEM *alloc\_SDE\_WA\_SYSTEM\\
+\hspace{5cm}(int N, int d, void *params)}\\
+This function allocates memory for an {\tt SDE\_WA\_SYSTEM} data type 
+object and returns a pointer to it.  Brief explanation of the arguments 
+are given below.  
+\begin{itemize}
+\item {\tt int N}\\
+----- $=N$ set to {\tt dim\_y} in {\tt SDE\_WA\_SYSTEM}
+\item {\tt int d}\\
+----- $=d$ set to {\tt dim\_BM} in {\tt SDE\_WA\_SYSTEM}
+\item {\tt void *params}\\
+----- a pointer to an array of parameters set to {\tt params} 
+in {\tt SDE\_WA\_SYSTEM}
+\end{itemize}
+\item Function: {\tt SDE\_WA\_SLTN *alloc\_SDE\_WA\_SLTN\\
+\hspace{3cm}(enum ALG alg, int mth\_is, SDE\_WA\_SYSTEM *sde)}\\
+This function instantiates an {\tt SDE\_WA\_SLTN} data type object 
+and returns a pointer to it.  Brief explanation of the arguments for this 
+function are as follows:  
+\begin{itemize}
+\item {\tt enum ALG alg}\\
+----- {\tt E\_M}, {\tt N\_V}, or {\tt N\_N} : 
+algorithm applied in the simulation
+\item {\tt int mth\_is}\\
+----- {\tt 5} or {\tt 7} : required order of the Runge--Kutta method to be used in the simulation
+\item {\tt SDE\_WA\_SYSTEM *sde}\\
+----- a pointer to the considered SDE system 
+\end{itemize}
+\end{enumerate}
+\subsection{Function for one-step calculation}
+Function: {\tt int next\_SDE\_WA(SDE\_WA\_SLTN *X, double s, double y[],}\\
+\hspace{6cm}{\tt  double dy[], void *rv)}\\
+This function does one-step calculation using the one-step calculator 
+{\tt X} with a time interval {\tt s}, 
+an initial vector {\tt y}, and a sample point {\tt rv}. 
+The result of the calculation is to be stored in memory 
+pointed by {\tt dy}.  
+Brief explanation of the arguments are given below.
+\begin{itemize}
+\item {\tt SDE\_WA\_SLTN *X}\\
+----- a pointer to an {\tt SDE\_WA\_SLTN} data type object
+\item {\tt double s}\\
+----- a time interval of one step
+\item {\tt double y[]}\\
+----- a pointer to an initial vector
+\item {\tt double dy[]}\\
+----- a pointer to an array in which the result will be stored
+\item {\tt void *rv}\\
+----- a pointer to an array of a sample point whose data type 
+is determined depending on the algorithm as shown 
+in Table\ref{tbl_rv_data_type}.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l!{\bvline{1.3pt}}l|l|}
+\hline
+{\tt alg} & data type of {\tt rv} & correspondence($i=0,\dots, d-1$) \\
+\bhline{1.3pt}
+{\tt E\_M} & {\tt double *} & {\tt rv[$i$]}$=Z^{i+1}_k$\\
+\hline
+{\tt N\_V} & {\tt RV\_NV *} & {\tt rv.rv\_nv\_b}$=\Lambda_k$\\
+ & & {\tt rv.rv\_nv\_n[$i$]}$=Z^{i+1}_k$\\
+\hline
+{\tt N\_N} & {\tt double *} & {\tt rv[$i$]}$=\eta^{i+1}_{1,k}$\\
+ & & {\tt rv[$d+i$]}$=\eta^{i+1}_{2,k}$\\
+\hline
+\end{tabular}
+\caption{data types of {\tt rv}}
+\label{tbl_rv_data_type}
+\end{center}
+\end{table}
+%\begin{enumerate}[(i)]
+%\item EM $\Longrightarrow$ {\tt double *rv}\\
+%\begin{equation*}
+%{\tt rv[0]}=Z^1_k, {\tt rv[1]}=Z^2_k,\dots, {\tt rv[d]}=Z^d_k 
+%\end{equation*}
+%\item NV $\Longrightarrow$ {\tt RV\_NV *rv}\\
+%\begin{equation*}\begin{split}
+%& {\tt rv.rv\_nv\_b} = \Lambda_k,\\
+%& {\tt rv.rv\_nv\_n[0]}=Z^1_k, {\tt nv.rv\_nv\_n[1]}=Z^2_k,
+%\dots, {\tt rv.rv\_nv\_n[d-1]}=Z^d_k 
+%\end{split}\end{equation*}
+
+
+\begin{itembox}[l]{def. of {\tt RV\_NV}}
+\begin{verbatim}
+ enum Bernoulli_rv {T=0, H=1};
+ typedef struct {
+   enum Bernoulli_rv rv_nv_b;
+   double *rv_nv_n;
+ } RV_NV;
+\end{verbatim}
+\end{itembox}
+
+
+
+%\item NN $\Longrightarrow$ {\tt double *rv}\\ 
+%\begin{equation*}\begin{split}
+%\left({\tt rv[0]},\dots, {\tt rv[d-1]}\right)
+%&=\left(\eta^1_{1,k},\eta^2_{1,k},\dots,\eta^d_{1,k}\right)\\
+%\left({\tt rv[d]},\dots, {\tt rv[2d-1]}\right)
+%&=\left(\eta^1_{2,k},\eta^2_{2,k},\dots, \eta^d_{2,k}\right)
+%\end{split}\end{equation*}
+%\end{enumerate}
+\end{itemize}  
+\subsection{Functions for freeing SDE system and one-step calculator}
+\begin{enumerate}[(i)]
+\item {\tt void free\_SDE\_WA\_SLTN(SDE\_WA\_SLTN *sltn)}\\
+This function free memory of an object allocated for {\tt sltn}.
+\item {\tt void free\_SDE\_WA\_SYSTEM(SDE\_WA\_SYSTEM *sde)}\\
+This function free memory of an object allocated for {\tt sde}.
+\end{enumerate}
+\begin{remark}\label{rem_free}
+Suppose that the memory for {\tt SDE\_WA\_SLTN *sltn} is allocated 
+with {\tt SDE\_WA\_SYSTEM *sde}. Then {\tt SDE\_WA\_SYSTEM *sde} 
+must {\bf NOT} be freed before
+memory for {\tt sltn} is freed, 
+because {\tt free\_SDE\_WA\_SLTN} uses a member of {\tt sde} 
+in it.
+\end{remark}
+\newpage
+\section{Procedure of programming for one-step calculation}
+{\bf Step 1 :  Instantiate an SDE system object}
+\begin{enumerate}[(i)]
+\item Declare a pointer (let {\tt sde} here) to 
+{\tt SDE\_WA\_SYSTEM} data type. 
+\item Allocate memory for an {\tt SDE\_WA\_SYSTEM} data type object and let 
+{\tt sde} point it.
+\item Define all functions ({\tt V}$[i]$, {\tt drift\_corrector}$[i]$, etc.) 
+for the members of the {\tt SDE\_WA\_SYSTEM} data type object. 
+\item Instantiate {\tt sde} by the functions defined in the preceding step. 
+\end{enumerate}
+{\bf Step 2 : Instantiate a one-step calculator}
+\begin{enumerate}[(i)]
+\item Declare a pointer (let {\tt sl} here) to {\tt SDE\_WA\_SLTN} data type.
+\item Allocate memory for an {\tt SDE\_WA\_SLTN} data type object 
+and let {\tt sl} point it.
+\end{enumerate}
+{\bf Step 3 : Do simulation}
+\begin{enumerate}[(i)]
+\item Define a time interval (let {\tt dt} here).
+\item Define a pointer (let {\tt sp} here) to a sample point vector. 
+\item Construct an array pointed by {\tt sp} 
+for storing a $D(d)$-dimensional sample point vector 
+generated from a low-discrepancy sequence 
+or a pseudorandom number generator.  
+\item Allocate arrays that store an initial vector and a vector of 
+result of one-step calculation and let {\tt y} and {\tt dy} point those, 
+respectively. 
+\item Give {\tt sl}, {\tt dt}, {\tt y}, {\tt dy}, and {\tt sp} to 
+{\tt next\_SDE\_WA} to store the result of one-step calculation in $\left({\tt dy[0]}, {\tt dy[1]},\dots, {\tt dy[}N-1{\tt ]}\right)$
+\end{enumerate}
+\newpage
+\section{Examples}
+\subsection{Asian option under Heston SV model}
+ We consider pricing an Asian option under the Heston model which is 
+a well-known stochastic volatility model.  Then, the considered SDE can be 
+written in Ito form as
+\begin{equation}\label{AH_SDE}
+  \begin{split}
+    X^1(t, x) =& x^1+\int_0^t\mu X^1(s, x)\,{\mathrm d}s
+    +\int_0^t X^1(s, x)\sqrt{X^2(s,x)}\,{\mathrm d}B^1(s), \\
+    X^2(t, x) =& x^2+\int_0^t\alpha
+    \left(\theta - X^2(s, x)\right)\,{\mathrm d}s
+    +\int_0^t\beta
+    \sqrt{X^2(s, x)}\rho\,{\mathrm d}B^1(s)\\
+    &\quad\quad\quad\quad+\int_0^t\beta
+    \sqrt{X^2(s,x)(1-\rho^2)}\,{\mathrm d}B^2(s)\\
+    X^3(t,x) =& 0 + \int_0^tX_1(s,x)\,{\mathrm d}s + \int_0^t 0\,{\mathrm d}B^1(s)
+    +\int_0^t 0 \,{\mathrm d}B^2(s).
+  \end{split}
+\end{equation}
+where $x = (x_1, x_2,0) \in(\mathbb{R}_{>0})^3$,
+$(B^1(t), B^2(t))$ is a two-dimensional standard Brownian motion (i.e. $d=2$),
+$-1\leq\rho\leq 1$,
+and $\alpha$, $\theta$, $\mu$ are some positive coefficients such that
+$2\alpha\theta-\beta^2>0$ to ensure the existence and uniqueness of a
+solution to the first two SDEs.  
+
+This example is featured by the following two facts: 
+\begin{itemize}
+\item the SDE's drift term differs depending on the form (Ito or Stratonovich).
+\item $\exp\left(sV_0\right)y$ does not have an explicit form
+\end{itemize}
+%We take the NN algorithm with Romberg extrapolation in this 
+%example.  However, we suppose that the SDE system 
+%can be used for any of the three algorithms.  Therefore, 
+%it should be noticed that there are some definitions below 
+%of functions which are not needed for the NN algorithm. 
+
+\newpage
+\subsubsection{Allocation and instantion of SDE system}
+\begin{itemize}
+\item {\bf Definition of a set of parameters and 
+allocation of memory for an SDE system}\\
+As we have already seen, {\tt alloc\_SDE\_WA\_SYSTEM} 
+has three arguments including {\tt void *params}.  
+
+Five parameters, $\alpha, \beta, 
+\mu, \rho$, and $\theta$, are included in~\eqref{AH_SDE}.  
+In order to allocate memory of an SDE system, we first define 
+a set of these parameters as 
+{\tt struct AH\_params} as follows:
+\begin{itembox}[l]{{\bf cc1}\quad({\tt sde\_wa\_manual\_program\_ah\_system.h})}
+\begin{listing}[1]{1}
+  struct AH_params{
+  double alpha;
+  double beta;
+  double mu;
+  double rho;
+  double theta;
+  };
+\end{listing}
+\end{itembox}
+We let {\tt ah\_params} be a {\tt struct AH\_params} data type 
+variable and initiate it as follows:
+\begin{itembox}[l]{{\bf cc2}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+  struct AH_params ah_params;
+  double alpha = 2.0;
+  double beta = 0.1;  
+  double rho = 0.0;
+  double theta = 0.09;
+  double mu=0.05;
+  
+  ah_params.alpha=alpha;
+  ah_params.beta=beta;
+  ah_params.mu=mu;
+  ah_params.rho=rho;
+  ah_params.theta=theta;
+\end{listing}
+\end{itembox}
+It is of course possible to directly set values to {\tt ah\_params.alpha}, 
+{\tt ah\_params.beta}, etc. without through {\tt alpha}, {\tt beta}, etc.\\ 
+
+Now we have all arguments for {\tt alloc\_SDE\_WA\_SYSTEM} : 
+spacial dimension $=3$, dimension of Brownian motion $=2$, and 
+a pointer to a set of parameters {\tt ah\_params}. 
+\begin{itembox}[l]{{\bf cc3}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+  SDE_WA_SYSTEM *sde;
+  sde=alloc_SDE_WA_SYSTEM(3, 2, &ah_params);
+\end{listing}
+\end{itembox}
+\item {\bf Definitions of $\tilde{V}_0$, $V_1$, and $V_2$}\\
+We need define functions for {\tt sde->V[0]}, {\tt sde->V[1]}, and 
+{\tt sde->V[2]}.  
+It should be noticed here that~\eqref{AH_SDE} is an Ito SDE.  
+This is the reason that we do not use $V_0$ but $\tilde{V}_0$.  
+
+The definitions of 
+$\tilde{V}_0$, $V_1$, and $V_2$ are given by 
+\begin{equation}\label{AH_vf}
+\begin{split}
+\tilde{V}_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=&\left(\begin{array}{c}
+\mu y_1\\
+\alpha\left(\theta-y_2\right)\\
+y_1
+\end{array}
+\right),\,
+V_1\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+y_1\sqrt{y_2}\\
+\beta\sqrt{y_2}\rho\\
+0
+\end{array}
+\right),\\
+&V_2\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+\beta\sqrt{y_2(1-\rho)}\\
+0
+\end{array}
+\right).
+\end{split}\end{equation}
+We define {\tt ah\_V\_0}, {\tt ah\_V\_1}, 
+and {\tt ah\_V\_2} that correspond to 
+$\tilde{V}_0$, $V_1$, and $V_2$, respectively.  
+We recall 
+\begin{verbatim}
+int (**V)(const double y[], double dy[], void *params);
+\end{verbatim}
+Since {\tt ah\_V\_0}, {\tt ah\_V\_1}, and {\tt ah\_V\_2} 
+are to be set to {\tt V[0]}, {\tt V[1]}, and {\tt V[2]}, 
+respectively, the types of these functions should be 
+\begin{verbatim}
+int ah_V_0(const double y[], double dy[], void *params);
+int ah_V_1(const double y[], double dy[], void *params);
+int ah_V_2(const double y[], double dy[], void *params);
+\end{verbatim}
+These functions are defined as {\bf cc4}, {\bf cc5} and {\bf cc6}.
+\begin{itembox}[l]{{\bf cc4}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int ah_V_0(const double y[], double dy[], 
+            void *params){
+
+   struct AH_params *pparams;
+   pparams=params;
+  
+   dy[0]=pparams->mu*y[0];
+   dy[1]=pparams->alpha*(pparams->theta-y[1]);
+   dy[2]=y[0];
+   
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc5}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int ah_V_1(const double y[], double dy[], 
+            void *params){
+  
+   struct AH_params *pparams;
+   pparams=params;
+
+   dy[0]=y[0]*sqrt(y[1]);
+   dy[1]=(pparams->rho)*(pparams->beta)
+         *sqrt(y[1]);
+   dy[2]=0.0;
+
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc6}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int ah_V_2(const double y[], double dy[], 
+            void *params){
+  
+   struct AH_params *pparams;
+   pparams=params;
+  
+   dy[0]=0.0;
+   dy[1]=(pparams->beta)*sqrt((1.0
+          -(pparams->rho)*(pparams->rho))*y[1]);
+   dy[2]=0.0;
+
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+
+\item {\bf Definitions of partial derivatives of $V_1$ and $V_2$}\\
+The partial derivatives of $V_1$ and $V_2$ are used in the process of 
+Ito-Stratonovich conversion~\eqref{ITO_STR_CONV} 
+though the combination of the algorithm to be used 
+and the form of the SDE (Ito or Stratonovich) can 
+avoid the use of these as seen in Table\ref{tbl_drift_corrector_1} and 
+Table\ref{tbl_drift_corrector_nv}.  
+
+The array of partial derivatives of $V_1$ and $V_2$ become
+\begin{equation*}
+\frac{\partial V_1}{\partial y}(y)=\left(
+\begin{array}{ccc}
+\sqrt{y_2} & y_1/(2\sqrt{y_2}) & 0\\
+0 & \beta\rho/(2\sqrt{y_2}) & 0\\
+0 & 0 & 0
+\end{array}
+\right),
+\frac{\partial V_2}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & \beta\sqrt{1-\rho^2}/(2\sqrt{y_2}) & 0\\
+0 & 0 & 0
+\end{array}
+\right).
+\end{equation*}
+Remark that 
+$\frac{\partial V_i}{\partial y}(y)=\left(a_{jk}\right)_{j,k\in\{1,\dots, N\}}$ 
+with $a_{jk}=\frac{\partial V_i^j}{\partial y_k}(y)$ .\\
+We define $\frac{\partial V_1}{\partial y}y$ and 
+$\frac{\partial V_2}{\partial y}y$ as {\tt diff\_ah\_V\_1} 
+and {\tt diff\_ah\_V\_2}, respectively.
+It should be remarked that 
+the first element of {\tt drift\_corrector} is allocated for 
+$\frac{\partial \tilde{V}_0}{\partial y}(y)$, though it will 
+never be used in Ito--Stratonovich conversion. 
+\begin{itembox}[l]{{\bf cc7}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int diff_ah_V_1(const double y[], double *dVdy[], 
+                 void *params){
+
+   struct AH_params *pparams;
+   pparams=params;
+
+   dVdy[0][0]=sqrt(y[1]);
+   dVdy[0][1]=(y[0]/sqrt(y[1]))/2.0;
+   dVdy[0][2]=0.0;
+
+   dVdy[1][0]=0.0;
+   dVdy[1][1]=pparams->rho*pparams->beta
+              /(sqrt(y[1])*2.0);
+   dVdy[1][2]=0.0;
+
+   dVdy[2][0]=0.0;
+   dVdy[2][1]=0.0;
+   dVdy[2][2]=0.0;
+
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc8}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int diff_ah_V_2(const double y[], double *dVdy[], 
+                 void *params){
+  
+   struct AH_params *pparams;
+   pparams=params;
+ 
+   dVdy[0][0]=0.0;
+   dVdy[0][1]=0.0;
+   dVdy[0][2]=0.0;
+  
+   dVdy[1][0]=0.0;
+   dVdy[1][1]=pparams->beta*
+              sqrt(1-pparams->rho*pparams->rho)
+              /(sqrt(y[1])*2.0);
+   dVdy[1][2]=0.0;
+
+   dVdy[2][0]=0.0;
+   dVdy[2][0]=0.0;
+   dVdy[2][0]=0.0;
+
+   return SDE_WA_SUCCESS;
+ 
+ }
+\end{listing}
+\end{itembox}
+\item {\bf Definitions of explicit forms of $\exp\left(sV_i\right)$'s}\\
+The explicit forms of $\exp\left(sV_i\right)y$'s can be 
+used in the process of the NV algorithm while 
+these are never needed for the EM scheme or the NN algorithm.  
+
+For $\exp\left(sV_i)\right)y$ which does not have an 
+explicit form, numerical integration (the Runge--Kutta method) 
+of order $5$ or $7$ 
+is applied in the NV algorithm.
+ 
+If the explicit form of $\exp\left(sV_i\right)y$ is obtained to be 
+used, the corresponding function has to be defined and 
+provided to the SDE system object, as you will see below.  
+On the other hand, 
+if an explicit form of $\exp\left(sV_i\right)y$ is not to be used, 
+then the corresponding element of {\tt sde->exp\_sV} should be {\tt NULL}.
+
+Equation~\eqref{AH_SDE} is an Ito SDE.  Since explicit forms 
+must be expressed through an Stratonovich SDE, we convert the 
+drift term of~\eqref{AH_SDE} to $V_0$ by~\eqref{ITO_STR_CONV} 
+to obtain
+\begin{equation}\label{AH_str_V_0}
+V_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+y_1\left(\mu-y_2/2-\rho\beta/4\right)\\
+\alpha\left(\theta-y_2\right)-\beta^2/4\\
+y_1
+\end{array}
+\right).
+\end{equation}
+Then $\exp\left(sV_0\right)y$ does not have 
+an explicit form while 
+$\exp{\left(sV_1\right)}y$ and $\exp{\left(sV_2\right)}y$ dose as 
+\begin{equation*}\begin{split}
+&\exp\left(sV_1\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\exp{\left(s\sqrt{y_2}+\rho\beta s^2/4\right)}\\
+\left(\rho\beta s/2+\sqrt{y_2}\right)^2\\
+y_3
+\end{array}
+\right),\\
+&\exp\left(sV_2\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\\
+\left(\frac{s\beta\sqrt{1-\rho^2}}{2}+\sqrt{y_2}\right)^2\\
+y_3
+\end{array}
+\right).
+\end{split}\end{equation*}
+These explicit forms are defined as follows:
+%In order to show the way of defining these explicit forms 
+%for the NV algorithm, 
+%we give the definitions of {\tt exp\_ah\_sVy\_1} 
+%and {\tt exp\_ah\_sVy\_2} here as $\exp\left(sV_1\right)y$ 
+%and $\exp\left(sV_2\right)y$, respectively.  
+\begin{itembox}[l]{{\bf cc9}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int exp_ah_sVy_1(double s, const double y[], 
+                  double dy[], void *params){
+  
+   struct AH_params *pparams;
+  
+   pparams=params;
+   dy[0]=y[0]*exp(s*sqrt(y[1])
+         +pparams->rho*pparams->beta*s*s/4.0);
+   dy[1]=(pparams->rho*psarams->beta*s/2.0
+          +sqrt(y[1]))*
+         (parameters.rho*parameters.beta*s/2.0
+          +sqrt(y[1]));
+   dy[2]=y[2];
+   
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc10}\quad({\tt sde\_wa\_manual\_program\_ah\_system.c})}
+\begin{listing}[1]{1}
+ int exp_ah_sVy_2(double s, const double y[], 
+                  double dy[], void *params){
+	        
+   struct AH_params *pparams;
+   pparams=params;
+
+   dy[0]=y[0];
+   dy[1]=(s*pparams->beta
+           *sqrt(1-pparams->rho*pparams->rho)/2.0
+	  +sqrt(y[1]))
+          *(s*pparams->beta
+           *sqrt(1-params->rho*pparams->rho)/2.0
+          +sqrt(y[1]));
+   dy[2]=y[2];
+   
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{remark}
+There are two possibilities of improvements in terms of 
+speed of calculation as follows:
+\begin{enumerate}[(i)]
+\item Since we have obtained $V_0$~\eqref{AH_str_V_0} from $\tilde{V}_0$, 
+we can easily define $V_0$ as follows:
+\begin{itembox}[l]{{\bf cc4-STR}}
+\begin{listing}[1]{1}
+int ah_str_V_0(const double y[], double dy[], 
+               void *params){
+
+  struct AH_params *pparams;
+  pparams=params;
+
+  dy[0]=y[0]*(pparams->mu-y[1]/2
+              -pparams->rho*pparams->beta/4);
+  dy[1]=pparams->alpha*(pparams->theta-y[1])
+        -pparams->beta*pparams->beta/4;
+  dy[2]=y[0];
+  
+  return SDE_WA_SUCCESS;
+}
+\end{listing}
+\end{itembox}
+If we define the SDE system in Stratonovich form, then 
+Ito--Stratonovich conversion would not be needed for 
+the NV or the NN algorithm.  This fact results in 
+higher speed of calculation as long as the NV or the 
+NN algorithm is considered.  
+\item Though $\exp\left(sV_0\right)y$ does not an explicit form, 
+it can be approximated as follows:
+\begin{equation}\label{AH_explicit_form_V_0}
+\exp\left(sV_0\right)\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}\right)
+=\left(\begin{array}{c}
+y_1\exp\left(\left(\mu-\frac{\rho\beta^2}{4}-\frac{J}{2}\right)s 
++\frac{y_2-J}{2\alpha}\left({\mathrm e}^{-\alpha s}-1\right)\right)\\
+J+\left(y_2-J\right){\mathrm e}^{-\alpha s}\\
+y_3+\frac{y_1\left({\mathrm e}^{As}-1\right)}{A}
+\end{array}
+\right),
+\end{equation}
+where $J=\theta-\frac{\beta^2}{4\alpha}$ and 
+$A = \mu-\frac{\rho\beta^2}{4}-\frac{y_2}{2}$.  The corresponding 
+function can be defined as follows:
+\begin{itembox}[l]{{\bf cc-$exp(sV_0)y$-approx.}}
+\begin{listing}[1]{1}
+int exp_ah_sVy_0(double s, const double y[], 
+                double dy[], void *params){
+
+  double J;
+  double A;
+  struct AH_params *pparams;
+
+  pparams=params;
+  J=pparams->theta-pparams->beta*pparams->beta
+     /(4.0*pparams->alpha);
+  A=pparams->mu-pparams->rho*pparams->beta
+     *pparams->beta/4.0-y[1]/2.0;
+
+  dy[0]=y[0]*exp((pparams->mu-pparams->rho
+                  *pparams->beta*pparams->beta/4.0
+                  -J/2.0)*s
+		 +(y[1]-J)
+                  *(exp(-pparams->alpha*s)-1.0)
+                           /(2.0*pparams->alpha));
+  dy[1]=J+(y[1]-J)*exp(-pparams->alpha*s);
+  dy[2]=y[2]+y[0]*(exp(A*s)-1.0)/A;
+ 
+  return SDE_WA_SUCCESS;
+
+}
+\end{listing}
+\end{itembox}
+Since use of closed-form approximation effectively 
+speeds up the calculation for the NV algorithm, 
+it is strongly recommended to pursue explicit forms or 
+this type of approximation as long as the NV algorithm is 
+considered.  
+\end{enumerate}
+\end{remark}
+\item {\bf Instantiation of SDE system}\\
+The functions which are related to the considered SDE and are 
+defined above are to be used for instantiation of 
+{\tt sde}. 
+
+As is often the case, some algorithms can be applied to 
+one common SDE system for the purpose of comparison or some reasons.  
+Such an SDE system should have all the definitions of 
+functions which could be used in any algorithm.  
+\begin{itembox}[l]
+{{\bf cc11-EM, NV, NN}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+    sde->sde_type=STR; 
+    sde->V[0]=ah_str_V_0;
+    sde->V[1]=ah_V_1;
+    sde->V[2]=ah_V_2;
+    sde->drift_corrector[0]=NULL;
+    sde->drift_corrector[1]=diff_ah_V_1;
+    sde->drift_corrector[2]=diff_ah_V_2;
+    sde->exp_sV[0]=exp_ah_sVy_0;
+    sde->exp_sV[1]=exp_ah_sVy_1;
+    sde->exp_sV[2]=exp_ah_sVy_2;
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc11-NV, NN}}
+\begin{listing}[1]{1}
+    sde->sde_type=STR; 
+    sde->V[0]=ah_str_V_0;
+    sde->V[1]=ah_V_1;
+    sde->V[2]=ah_V_2;
+    sde->drift_corrector[0]=NULL;
+    sde->drift_corrector[1]=NULL;
+    sde->drift_corrector[2]=NULL;
+    sde->exp_sV[0]=exp_ah_sVy_0;
+    sde->exp_sV[1]=exp_ah_sVy_1;
+    sde->exp_sV[2]=exp_ah_sVy_2;
+\end{listing}
+\end{itembox}
+If the SDE system is defined by {\bf cc11-EM}, 
+neither the NV nor the NN is applicable. 
+\begin{itembox}[l]{{\bf cc11-EM}}
+\begin{listing}[1]{1}
+    sde->sde_type=ITO; 
+    sde->V[0]=ah_V_0;
+    sde->V[1]=ah_V_1;
+    sde->V[2]=ah_V_2;
+    sde->drift_corrector[0]=NULL;
+    sde->drift_corrector[1]=NULL;
+    sde->drift_corrector[2]=NULL;
+    sde->exp_sV[0]=NULL;
+    sde->exp_sV[1]=NULL;
+    sde->exp_sV[2]=NULL;
+\end{listing}
+\end{itembox}
+\end{itemize}
+\newpage
+\subsubsection{Instantiation of one-step calculator}
+We instantiate a one-step calculator for each algorithm 
+by {\bf cc12-EM}, {\bf cc12-NV}, or {\bf cc12-NN}, 
+with the Romberg extrapolation 
+which indicates that the seventh-order Runge--Kutta method is applied in 
+the NV or the NN algorithm.  \\
+\begin{itembox}[l]{{\bf cc12-EM}}
+\begin{listing}[1]{1}
+    enum ALG alg = E_M;
+    int m_moment = 7; /* whichever 5 or 7 */
+    SDE_WA_SLTN *sl;
+    sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc12-NV}}
+\begin{listing}[1]{1}
+    enum ALG alg = N_V;
+    int m_moment = 7;
+    SDE_WA_SLTN *sl;
+    sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc12-NN}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+    enum ALG alg = N_N;
+    int m_moment = 7;
+    SDE_WA_SLTN *sl;
+    sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+\end{listing}
+\end{itembox}
+
+\newpage
+\subsubsection{Arguments to be used in approximation}
+{\tt next\_SDE\_WA} is a function to do one-step calculation.  We recall 
+\begin{verbatim}
+int next_SDE_WA(SDE_WA_SLTN *X, double s, double y[], double dy[], void *rv);
+\end{verbatim}
+Since we have already constructed a one-step calculator, 
+we should define the rest four arguments here. 
+\begin{itemize}
+\item {\bf Time interval}\\
+In this example, we use equidistant partition of $[0,T]$ with $T=1.0$. 
+Since the Romberg extrapolation is to be applied in this example, 
+we have two kinds of interval depending on the numebr of partitions.  Here 
+{\tt dt} denotes the time interval.
+\begin{itembox}[l]{{\bf cc13}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+    double dt=1.0/(double)n;
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc14}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+    dt=2.0/(double)n;
+\end{listing}
+\end{itembox}
+\item {\bf Memory for an initial vector and result of one-step calculation}\\
+We allocate two-dimensional arrays 
+{\tt x} for {\tt n}-partition calculation and {\tt xR} for 
+{\tt n/2}-partition calculation (for the Romberg extrapolation).  
+\begin{itembox}[l]{{\bf cc15}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+  /* x[0]:initial x[1]:destination(n partitions) */
+    double **x; 
+
+  /* xR[0]:initial xR[1]:destination(n/2 partitions)*/
+    double **xR; 
+    
+    x=(double **)malloc(sizeof(double *)*2);
+    for (i=0; i<2; i++) 
+    x[i]=(double *)malloc(sizeof(double)*sde->dim_y);
+    
+    xR=(double **)malloc(sizeof(double *)*2);
+    for (i=0; i<2; i++) 
+    xR[i]=(double *)malloc(sizeof(double)*sde->dim_y);
+\end{listing}
+\end{itembox}
+\item {\bf Sample point {\tt sp}}\\
+A $D(d)$-dimensional sample point vector is used for one step.  
+Hence, a ($D(d)\times n)$-dimensional low-discrepancy sequence 
+(or $D(d)\times n$ pseudorandom numbers) is needed for $n$ steps.  
+When the Romberg extrapolation is applied, 
+a $(D(d)\times (n+n/2))$-dimensional low-discrepancy sequence 
+(or $D(d)\times (n+n/2)$ pseudorandom numbers) should be given 
+for all calculation for one sample.  
+
+In this example, we take a Sobol sequence 
+generated through GNU Scientific Library.  
+{\tt u} of {\tt u\_seq} stands for {\bf u}niform distribution and {\tt n} of 
+{\tt n\_seq} does for {\bf n}ormal distribution 
+in the following source codes.  Also, {\tt B} in {\tt u\_seqB} 
+represents Bernoulli distribution. 
+(\verb+/******/+ represents some lines for other calculation)
+\begin{itembox}[l]{{\bf cc16-EM}}
+\begin{listing}[1]{1}
+    gsl_qrng *q;
+    double *u_seq1, *u_seq2;
+    double *n_seq1, *n_seq2;
+    double *sp; /* sample point for 1 step*/
+    sp=(double *)malloc(sizeof(double)*sde->dim_BM);
+
+    u_seq1=(double *)malloc(sizeof(double)*(n+n/2)
+                                    *sde->dim_BM);
+    u_seq2=u_seq1+(n+n/2);
+    n_seq1=(double *)malloc(sizeof(double)*(n+n/2)
+                                   *sde->dim_BM);
+    n_seq2=n_seq1+(n+n/2);
+    
+    q=gsl_qrng_alloc(gsl_qrng_sobol, 
+                     (n+n/2)*sde->dim_BM);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc16-NV}}
+\begin{listing}[1]{1}
+    gsl_qrng *q;
+    double *u_seq1, *u_seq2, *u_seqB;
+    double *n_seq1, *n_seq2;
+    RV_NV *sp; /* sample point for 1 step*/
+    sp.rv_nv=(double *)malloc(sizeof(double)
+                                     *sde->dim_BM);
+
+    u_seq1=(double *)malloc(sizeof(double)*(n+n/2)
+                                    *(sde->dim_BM+1));
+    u_seq2=u_seq1+(n+n/2);
+    u_seqB=u_seq1+(n+n/2)*sde->dim_BM;
+    n_seq1=(double *)malloc(sizeof(double)*(n+n/2)
+                                   *(sde->dim_BM+1));
+    n_seq2=n_seq1+(n+n/2);
+    
+    q=gsl_qrng_alloc(gsl_qrng_sobol, 
+                     (n+n/2)*(sde->dim_BM+1));
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc16-NN}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+    gsl_qrng *q;
+    double *u_seq1, *u_seq2;
+    double *n_seq1, *n_seq2;
+    double *sp; /* sample point for 1 step*/
+    sp=(double *)malloc(sizeof(double)*sde->dim_BM*2);
+
+    u_seq1=(double *)malloc(sizeof(double)*(n+n/2)
+                                    *sde->dim_BM*2);
+    u_seq2=u_seq1+(n+n/2)*sde->dim_BM;
+    n_seq1=(double *)malloc(sizeof(double)*(n+n/2)
+                                   *sde->dim_BM*2);
+    n_seq2=n_seq1+(n+n/2)*sde->dim_BM;
+    
+    q=gsl_qrng_alloc(gsl_qrng_sobol, 
+                     (n+n/2)*sde->dim_BM*2);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc17-EM}}
+\begin{listing}[1]{1}      
+    gsl_qrng_get(q, u_seq1);
+      
+    for (k=0; k<n+n/2; k++){
+        n_seq1[k] = sqrt(-2.0*log(u_seq1[k]))
+                    *cos(2.0*M_PIl*u_seq2[k]);
+	n_seq2[k] = sqrt(-2.0*log(u_seq1[k]))
+                    *sin(2.0*M_PIl*u_seq2[k]);
+    }/* for k */
+    
+    /* for n partitions */
+    for (k=0; k< n; k++){
+
+     /*******************************/
+
+       sp[0]=n_seq1[k];
+       sp[1]=n_seq2[k];
+       	
+     /*******************************/
+       
+     }/* for k */
+    
+     /*******************************/
+
+     /* for n/2 partitions */
+    for (k=0; k< n/2; k++){
+	
+     /*******************************/
+       sp[0]=n_seq1[n+k];
+       sp[1]=n_seq2[n+k];
+
+     /*******************************/
+
+    } /* for k */
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc17-NV}}
+\begin{listing}[1]{1}      
+    gsl_qrng_get(q, u_seq1);
+      
+    for (k=0; k<n+n/2; k++){
+        n_seq1[k] = sqrt(-2.0*log(u_seq1[k]))
+                    *cos(2.0*M_PIl*u_seq2[k]);
+	n_seq2[k] = sqrt(-2.0*log(u_seq1[k]))
+                    *sin(2.0*M_PIl*u_seq2[k]);
+    }/* for k */
+    
+    /* for n partitions */
+    for (k=0; k< n; k++){
+
+     /*******************************/
+       if(u_seqB[k]>=0.5) sp.rv_nv_b=T;
+       else sp.rv_nv_b=H;
+       sp.rv_nv_n[0]=n_seq1[k];
+       sp.rv_nv_n[1]=n_seq2[k];
+	
+     /*******************************/
+       
+    }/* for k */
+    
+     /*******************************/
+
+      /* for n/2 partitions */
+    for (k=0; k< n/2; k++){
+	
+     /*******************************/
+
+      if(u_seqB[n+k]>=0.5) sp.rv_nv_b=0;
+      else sp.rv_nv_b=1;
+      sp[0]=n_seq1[n+k];
+      sp[1]=n_seq2[n+k];
+
+     /*******************************/
+
+    } /* for k */
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc17-NN}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}      
+    gsl_qrng_get(q, u_seq1);
+      
+    for (k=0; k<n+n/2; k++){
+        n_seq1[k] = sqrt(-2.0*log(u_seq1[k]))
+                    *cos(2.0*M_PIl*u_seq2[k]);
+	n_seq2[k] = sqrt(-2.0*log(u_seq1[k]))
+                    *sin(2.0*M_PIl*u_seq2[k]);
+    }/* for k */
+    
+    /* for n partitions */
+    for (k=0; k< n; k++){
+
+     /*******************************/
+
+       sp[0]=n_seq1[k];
+       sp[1]=n_seq1[n+n/2+k];
+       sp[2]=n_seq2[k];
+       sp[3]=n_seq2[n+n/2+k];
+	
+     /*******************************/
+       
+    }/* for k */
+    
+     /*******************************/
+
+      /* for n/2 partitions */
+    for (k=0; k< n/2; k++){
+	
+     /*******************************/
+
+       sp[0]=n_seq1[n+k];
+       sp[1]=n_seq1[n+n/2+k];
+       sp[2]=n_seq2[n+k];
+       sp[3]=n_seq2[n+n/2+k];
+
+     /*******************************/
+
+    } /* for k */
+\end{listing}
+\end{itembox}
+\end{itemize}
+
+\newpage
+\subsubsection{$n$-step calculation of $M$ samples}
+There are a couple of differences among {\bf cc18-EM}, {\bf cc18-NV}, and 
+{\bf cc18-NN} such as 
+\begin{itemize}
+\item the coefficients used for 
+the Romberg extrapolation in the EM scheme differ from those in the other two 
+algorithms because of the difference of order
+\item a sample point used in the NV algorithm has special form.
+\end{itemize}
+\verb+/**********/+ represents some lines for other 
+calculation such as calculation of {\tt sp}.
+\begin{itembox}[l]{{\bf cc18-EM}}
+\begin{listing}[1]{1}
+    int M;
+    double sum;
+    double rom_weight1=2.0, rom_weight2=1.0;
+    double *tmp_pt;
+
+    for (sum=0.0, i=0; i < M; i++){
+      
+      /**********************************************/      
+      for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n; 
+           k++){
+
+        /********************************************/
+      	next_SDE_WA(sl, dt, x[0], x[1], sp);       
+	tmp_pt=x[0];
+	x[0]=x[1];
+	x[1]=tmp_pt;
+      }/* for k */
+
+      for (xR[0][0]=x0, xR[0][1]=x1, xR[0][2]=0.0, k=0; 
+           k< n/2; k++){
+
+        /********************************************/
+	next_SDE_WA(sl, dt, xR[0], xR[1], sp);
+	tmp_pt=xR[0];
+	xR[0]=xR[1];
+	xR[1]=tmp_pt;
+      } /* for k */
+
+      sum+=rom_weight1*asian_heston_call_payoff(x[0][2],K)
+	-rom_weight2*asian_heston_call_payoff(xR[0][2],K);
+    } /* for i */
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc18-NV}}
+\begin{listing}[1]{1}
+    int M;
+    double sum;
+    double rom_weight1=4.0/3.0, rom_weight2=1.0/3.0;
+    double *tmp_pt;
+
+    for (sum=0.0, i=0; i < M; i++){
+      
+      /**********************************************/      
+      for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n; 
+           k++){
+
+        /********************************************/
+      	next_SDE_WA(sl, dt, x[0], x[1], &sp);       
+	tmp_pt=x[0];
+	x[0]=x[1];
+	x[1]=tmp_pt;
+      }/* for k */
+
+      for (xR[0][0]=x0, xR[0][1]=x1, xR[0][2]=0.0, k=0; 
+           k< n/2; k++){
+
+        /********************************************/
+	next_SDE_WA(sl, dt, xR[0], xR[1], &sp);
+	tmp_pt=xR[0];
+	xR[0]=xR[1];
+	xR[1]=tmp_pt;
+      } /* for k */
+
+      sum+=rom_weight1*asian_heston_call_payoff(x[0][2],K)
+	-rom_weight2*asian_heston_call_payoff(xR[0][2],K);
+    } /* for i */
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc18-NN}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+    int M;
+    double sum;
+    double rom_weight1=4.0/3.0, rom_weight2=1.0/3.0;
+    double *tmp_pt;
+
+    for (sum=0.0, i=0; i < M; i++){
+      
+      /**********************************************/      
+      for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n; 
+           k++){
+
+        /********************************************/
+      	next_SDE_WA(sl, dt, x[0], x[1], sp);       
+	tmp_pt=x[0];
+	x[0]=x[1];
+	x[1]=tmp_pt;
+      }/* for k */
+
+      for (xR[0][0]=x0, xR[0][1]=x1, xR[0][2]=0.0, k=0; 
+           k< n/2; k++){
+
+        /********************************************/
+	next_SDE_WA(sl, dt, xR[0], xR[1], sp);
+	tmp_pt=xR[0];
+	xR[0]=xR[1];
+	xR[1]=tmp_pt;
+      } /* for k */
+
+      sum+=rom_weight1*asian_heston_call_payoff(x[0][2],K)
+	-rom_weight2*asian_heston_call_payoff(xR[0][2],K);
+    } /* for i */
+\end{listing}
+\end{itembox}
+\newpage
+\subsubsection{Freeing objects}
+After $M\times (n+n/2)$ itterations of {\tt next\_SDE\_WA}, 
+we can free all memory for {\tt sl} and {\tt sde} paying 
+attention to the order of freeing objects as Remark~\ref{rem_free}.  
+\begin{itembox}[l]{{\bf cc19}\quad({\tt sde\_wa\_manual\_program\_ah\_nn.c})}
+\begin{listing}[1]{1}
+free_SDE_WA_SLTN(sl);
+free_SDE_WA_SYSTEM(sde);
+\end{listing}
+\end{itembox}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\subsection{Stochastic Area}
+The stochastic area is defined by 
+\begin{equation}\label{stoch_area}
+A(t):=\frac{1}{2}\left(\int_0^tB^2(s)\,{\mathrm d}B^1(s)
+-\int_0^tB^1(s)\,{\mathrm d}B^2(s)\right)
+\end{equation}
+where $\left(B^1(t), B^2(t)\right)$ is a two-dimensional 
+standard Brownian motion.\\
+
+In order to calculate $E\left[f(A(T))\right]$, 
+we consider the three-dimensional SDE written in the form by
+\begin{equation}\label{SDE_SA}\begin{split}
+X^1(t,x)&=\int_0^t0\,{\mathrm d}s +\int_0^t \,{\mathrm d}B^1(s)
++ \int_0^t 0\,{\mathrm d}B^2(s)\\
+X^2(t,x)&=\int_0^t0\,{\mathrm d}s + \int_0^t0\,{\mathrm d}B^1(s) 
++ \int_0^t \,{\mathrm d}B^2(s)\\
+X^3(t,x)&=\int_0^t0\,{\mathrm d}s+\frac{1}{2}\int_0^tX^2(s)\,{\mathrm d}B^1(s)
+-\frac{1}{2}\int_0^tX^1(s)\,{\mathrm d}B^2(s),
+\end{split}\end{equation}
+where $\left(B^1(t), B^2(t)\right)$ is a two-dimensional 
+standard Brownian motion (i.e.\,$d=2$).  There is no parameter in this 
+SDE.\\ 
+This example is featured by the following two facts: 
+\begin{itemize}
+\item there is no difference between the Ito SDE and the Stratonovich SDE.
+\item all $\exp\left(sV_i\right)y$'s have explicit forms.
+\end{itemize}
+
+%We take the naive NV algorithm in this example.  By the same reason 
+%of the previous example, there are some definitions below of functions which 
+%are not needed for the NV algorithm. 
+
+\newpage
+\subsubsection{Allocation and instantiation of SDE system}
+From~\eqref{SDE_SA}, we notice that the spacial dimension is $3$, 
+the dimension of Brownian motion is $2$, 
+and there is not any parameter.  From these facts, 
+we have all arguments for {\tt alloc\_SDE\_WA\_SYSTEM}. 
+\begin{itembox}[l]{{\bf cc20}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+  SDE_WA_SYSTEM *sde;
+  sde=alloc_SDE_WA_SYSTEM(3, 2, NULL);
+\end{listing}
+\end{itembox}
+
+\begin{itemize}
+\item {\bf Definitions of $V_0$, $V_1$, and $V_2$}\\
+We give the definition of $V_0, V_1$, and $ V_2$ here.  
+\begin{equation*}
+V_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+0\\
+0
+\end{array}
+\right),\,
+V_1\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+1\\
+0\\
+\frac{1}{2}y_2
+\end{array}
+\right),\,
+V_2\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+1\\
+-\frac{1}{2}y_1
+\end{array}
+\right).
+\end{equation*}
+Then these correspond to {\tt sa\_V\_0}, {\tt sa\_V\_1}, and {\tt sa\_V\_2},respectively, defined as follows: 
+\begin{itembox}[l]{{\bf cc21}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})
+}
+\begin{listing}[1]{1}
+ int sa_V_0(const double y[], double dy[], 
+            void *params){
+  
+   dy[0]=0.0;
+   dy[1]=0.0;
+   dy[2]=0.0;
+  
+   return SDE_WA_SUCCESS;
+  
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc22}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})
+}
+\begin{listing}[1]{1}
+ int sa_V_1(const double y[], double dy[], 
+            void *params){
+
+   dy[0]=1.0;
+   dy[1]=0.0;
+   dy[2]=0.5*y[1];
+  
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc23}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})}
+\begin{listing}[1]{1}
+ int sa_V_2(const double y[], double dy[], 
+            void *params){
+
+   dy[0]=0.0;
+   dy[1]=1.0;
+   dy[2]=-0.5*y[0];
+  
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\item {\bf Definitions of partial derivatives of $V_1$, and $V_2$}\\
+As we have seen in Table~\ref{tbl_drift_corrector_1} 
+and Table~\ref{tbl_drift_corrector_nv}, 
+there is no need of $\frac{\partial V_i(y)}{\partial y}$ 
+as long as we focus only on the NV or the NN algorithm 
+and~\eqref{SDE_SA} is regareded as a Stratonovich SDE.  
+Also, we can avoid giving definitions of $\frac{\partial V_i(y)}{\partial y}$ 
+even for the EM scheme by regarding~\eqref{SDE_SA} as the Ito SDE 
+by letting $\tilde{V}_0=V_0$.  
+
+In order to construct one SDE system to be used in common by 
+every algorithm, we give definitions of $\frac{\partial V_1(y)}{\partial y}$ and 
+$\frac{\partial V_2(y)}{\partial y}$ here.
+ 
+Let 
+\begin{equation*}
+\frac{\partial V_i}{\partial y}(y)=\left(a_{jk}\right)_{j,k\in\{1,\dots, N\}}
+\quad \text{with}\quad 
+a_{jk}=\frac{\partial V_i^j}{\partial y_k}(y).\\
+\end{equation*}
+Then, 
+\begin{equation*}
+\frac{\partial V_1}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & 0 & 0\\
+0 & 1/2 & 0
+\end{array}
+\right),\,
+\frac{\partial V_2}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & 0 & 0\\
+-1/2 & 0 & 0
+\end{array}
+\right).
+\end{equation*}
+These are defined as follows:
+\begin{itembox}[l]{{\bf cc24}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})}
+\begin{listing}[1]{1}  
+ int diff_sa_V_1(const double y[], double *dVdy[], 
+                 void *params){
+   dVdy[0][0]=0.0;
+   dVdy[0][1]=0.0;
+   dVdy[0][2]=0.0;
+  
+   dVdy[1][0]=0.0;
+   dVdy[1][1]=0.0;
+   dVdy[1][2]=0.0;
+  
+   dVdy[2][0]=0.0;
+   dVdy[2][1]=0.5;
+   dVdy[2][2]=0.0;
+  
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc25}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})}
+\begin{listing}[1]{1}  
+ int diff_sa_V_2(const double y[], double *dVdy[], 
+                 void *params){
+   dVdy[0][0]=0.0;
+   dVdy[0][1]=0.0;
+   dVdy[0][2]=0.0;
+  
+   dVdy[1][0]=0.0;
+   dVdy[1][1]=0.0;
+   dVdy[1][2]=0.0;
+  
+   dVdy[2][0]=-0.5;
+   dVdy[2][1]=0.0;
+   dVdy[2][2]=0.0;
+  
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+
+\item {\bf Definition of an explicit form of each ODE with $V_i$}\\
+
+All $V_i$'s in this example have the explicit forms of 
+$\exp\left(sV_i\right)y$'s:
+\begin{equation*}\begin{split}
+\exp\left(tV_0\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+& \left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right),\,
+\exp\left(tV_1\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1+t\\
+y_2\\
+y_3+\frac{1}{2}y_2t
+\end{array}
+\right),\\
+& \exp\left(tV_2\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\\
+y_2+t\\
+y_3-\frac{1}{2}y_1t
+\end{array}
+\right).
+\end{split}\end{equation*}
+For these solutions, we define {\tt exp\_sa\_sVy\_0}, 
+{\tt exp\_sa\_sVy\_1}, and {\tt exp\_sa\_sVy\_2} as follows:
+\begin{itembox}[l]{{\bf cc26}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})}
+\begin{listing}[1]{1}
+ int exp_sa_sVy_0(double s, const double y[], 
+                  double dy[], void *params){
+  	          
+   dy[0]=y[0];
+   dy[1]=y[1];
+   dy[2]=y[2];
+  
+   return SDE_WA_SUCCESS;
+  }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc27}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})}
+\begin{listing}[1]{1}
+ int exp_sa_sVy_1(double s, const double y[], 
+                  double dy[], void *params){
+	          
+   dy[0]=y[0]+s;
+   dy[1]=y[1];
+   dy[2]=y[2]+0.5*y[1]*s;
+  
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc28}\quad({\tt sde\_wa\_manual\_program\_sa\_system.c})}
+\begin{listing}[1]{1}
+  int exp_sa_sVy_2(double s, const double y[], 
+                   double dy[], void *params){
+	           
+   dy[0]=y[0];
+   dy[1]=y[1]+s;
+   dy[2]=y[2]-0.5*y[0]*s;
+  
+   return SDE_WA_SUCCESS;
+ }
+\end{listing}
+\end{itembox}
+\item {\bf Instantiation of SDE system}\\
+We instantiate {\tt sde} by using the functions defined above.  \\
+We should notice again that there is no difference between 
+the Ito form and the Stratonovich form in this example.  
+\begin{itembox}[l]{{\bf cc29-EM, NV, NN}}
+\begin{listing}[1]{1}
+    sde->sde_type=STR; 
+    sde->V[0]=sa_V_0;
+    sde->V[1]=sa_V_1;
+    sde->V[2]=sa_V_2;
+    sde->drift_corrector[0]=NULL;
+    sde->drift_corrector[1]=diff_sa_V_1;
+    sde->drift_corrector[2]=diff_sa_V_2;
+    sde->exp_sV[0]=exp_sa_sVy_0;
+    sde->exp_sV[1]=exp_sa_sVy_1;
+    sde->exp_sV[2]=exp_sa_sVy_2;
+\end{listing}
+\end{itembox}
+
+\begin{itembox}[l]{{\bf cc29-NV, NN}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+    sde->sde_type=STR; 
+    sde->V[0]=sa_V_0;
+    sde->V[1]=sa_V_1;
+    sde->V[2]=sa_V_2;
+    sde->drift_corrector[0]=NULL;
+    sde->drift_corrector[1]=NULL;
+    sde->drift_corrector[2]=NULL;
+    sde->exp_sV[0]=exp_sa_sVy_0;
+    sde->exp_sV[1]=exp_sa_sVy_1;
+    sde->exp_sV[2]=exp_sa_sVy_2;
+\end{listing}
+\end{itembox}
+If the SDE system is defined by {\bf cc29-EM}, 
+neither the NV nor the NN is applicable. 
+\begin{itembox}[l]{{\bf cc29-EM}}
+\begin{listing}[1]{1}
+    sde->sde_type=ITO; 
+    sde->V[0]=sa_V_0;
+    sde->V[1]=sa_V_1;
+    sde->V[2]=sa_V_2;
+    sde->drift_corrector[0]=NULL;
+    sde->drift_corrector[1]=NULL;
+    sde->drift_corrector[2]=NULL;
+    sde->exp_sV[0]=NULL;
+    sde->exp_sV[1]=NULL;
+    sde->exp_sV[2]=NULL;
+\end{listing}
+\end{itembox}
+\end{itemize}
+\newpage
+\subsubsection{Allocation of one-step calculator}
+We allocate memory of a one-step calculator object for each algorithm.  
+In this example, the order of the Runge--Kutta method is set to be $5$, 
+which indicates that the Romberg extrapolation is not to be applied.  
+
+
+Since explicit forms of all $\exp\left(sV_i\right)y$ are given to 
+the SDE system in this example, numerical integration is not to be 
+proceeded in the NV algorithm as well as the EM scheme.  
+\begin{itembox}[l]{{\bf cc30-EM}}
+\begin{listing}[1]{1}
+    enum ALG alg = E_M;
+    int m_moment = 5;
+    SDE_WA_SLTN *sl;
+    sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc30-NV}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+    enum ALG alg = N_V;
+    int m_moment = 5;
+    SDE_WA_SLTN *sl;
+    sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc30-NN}}
+\begin{listing}[1]{1}
+    enum ALG alg = N_N;
+    int m_moment = 5;
+    SDE_WA_SLTN *sl;
+    sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+\end{listing}
+\end{itembox}
+\newpage
+\subsubsection{Arguments to be used in approximation}
+As in the previous example, we define {\tt double dt}, 
+{\tt double y[]}, {\tt double dy[]}, and {\tt void *sp} (or {\tt RV\_NV sp}) 
+which are to be arguments of {\tt next\_SDE\_WA}.  
+\begin{itemize}
+\item {\bf Time interal}\\
+In this example, we use equidistant parition of $[0,T]$ with $T=1.0$.  
+\begin{itembox}[l]{{\bf cc31}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+    double dt=1.0/(double)n;
+\end{listing}
+\end{itembox}
+\item {\bf Memory for an initial vector and result of one-step calculation}\\
+\begin{itembox}[l]{{\bf cc32}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+    /* x[0]:initial x[1]:destination*/
+    double **x; 
+
+    x=(double **)malloc(sizeof(double *)*2);
+    for (i=0; i<2; i++) 
+     x[i]=(double *)malloc(sizeof(double)*sde->dim_y);
+\end{listing}
+\end{itembox}
+\item {\bf Sample point}\\
+An $(nD(d))$-dimensional low-discrepancy sequence 
+(or $nD(d)$ pseudorandom numbers) is used for $n$-step calculation.  
+In this example, we take a low-discrepancy sequence generated 
+through GNU Scientific Library as the previous example. \\
+(\verb+/**********/+ represents some lines for other calculation. )
+\begin{itembox}[l]{{\bf cc33-EM}}
+\begin{listing}[1]{1}
+    gsl_qrng *q;
+    double *u_seq1, *u_seq2;
+    double *n_seq1, *n_seq2;
+    double *sp;
+
+    sp=(double *)malloc(sizeof(double)*sde->dim_BM);
+    u_seq1=(double *)malloc(sizeof(double)*n
+                            *sde->dim_BM);
+    u_seq2=u_seq1+n;
+    n_seq1=(double *)malloc(sizeof(double)*n
+                            *sde->dim_BM);
+    n_seq2=n_seq1+n;
+
+    q=gsl_qrng_alloc(gsl_qrng_sobol, 
+                     sde->dim_BM*n);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc33-NV}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+    gsl_qrng *q;
+    double *u_seq1, *u_seq2, *u_seqB;
+    double *n_seq1, *n_seq2;
+    RV_NV sp;
+
+    sp.rv_nv_n
+       =(double *)malloc(sizeof(double)*sde->dim_BM);
+    u_seq1=(double *)malloc(sizeof(double)*n
+                            *(sde->dim_BM+1));
+    u_seq2=u_seq1+n;
+    u_seqB=u_seq1+2*n;
+    n_seq1=(double *)malloc(sizeof(double)*n
+                            *(sde->dim_BM+1));
+    n_seq2=n_seq1+n;
+
+    q=gsl_qrng_alloc(gsl_qrng_sobol, 
+                     (sde->dim_BM+1)*n);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc33-NN}}
+\begin{listing}[1]{1}
+    gsl_qrng *q;
+    double *u_seq1, *u_seq2;
+    double *n_seq1, *n_seq2;
+    double *sp;
+
+    sp=(double *)malloc(sizeof(double)*2*sde->dim_BM);
+    u_seq1=(double *)malloc(sizeof(double)*n
+                            *2*sde->dim_BM);
+    u_seq2=u_seq1+n*sde->dim_BM;
+    n_seq1=(double *)malloc(sizeof(double)*n
+                            *2*sde->dim_BM);
+    n_seq2=n_seq1+n*sde->dim_BM;
+
+    q=gsl_qrng_alloc(gsl_qrng_sobol, 
+                     2*sde->dim_BM*n);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc34-EM}}
+\begin{listing}[1]{1}
+    gsl_qrng_get(q, u_seq1);
+    for (k=0; k<n; k++){
+        n_seq1[k]=sqrt(-2.0*log(u_seq1[k]))
+                  *cos(2.0*M_PIl*u_seq2[k]);
+	n_seq2[k]=sqrt(-2.0*log(u_seq1[k]))
+                  *sin(2.0*M_PIl*u_seq2[k]);
+    }/* for k */
+    for (k=0;k<n; k++){ 
+        
+      /*****************************/
+
+       sp[0]=n_seq1[k];
+       sp[1]=n_seq2[k];
+
+      /*****************************/
+    } /* for k */
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc34-NV}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+    gsl_qrng_get(q, u_seq1);
+    for (k=0; k<n; k++){
+        n_seq1[k]=sqrt(-2.0*log(u_seq1[k]))
+                  *cos(2.0*M_PIl*u_seq2[k]);
+	n_seq2[k]=sqrt(-2.0*log(u_seq1[k]))
+                  *sin(2.0*M_PIl*u_seq2[k]);
+      }/* for k */
+    for (k=0;k<n; k++){ 
+        
+       /*****************************/
+	if(u_seqB[k]>=0.5) sp.rv_nv_b=0;
+	else sp.rv_nv_b=1;
+	sp.rv_nv_n[0]=n_seq1[k];
+	sp.rv_nv_n[1]=n_seq2[k];
+
+       /*****************************/
+      } /* for k */
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc34-NN}}
+\begin{listing}[1]{1}
+    gsl_qrng_get(q, u_seq1);
+    for (k=0; k<n*sde->dim_BM; k++){
+       n_seq1[k]=sqrt(-2.0*log(u_seq1[k]))
+                  *cos(2.0*M_PIl*u_seq2[k]);
+       n_seq2[k]=sqrt(-2.0*log(u_seq1[k]))
+                  *sin(2.0*M_PIl*u_seq2[k]);
+    }/* for k */
+
+    for (k=0;k<n; k++){ 
+        
+      /*****************************/
+
+       sp[0]=n_seq1[k];
+       sp[1]=n_seq2[n+k];
+       sp[2]=n_seq2[k];
+       sp[3]=n_seq2[n+k];
+
+      /*****************************/
+    } /* for k */
+\end{listing}
+\end{itembox}
+\end{itemize}
+\newpage
+\subsubsection{$n$-step calculations of $M$ samples}
+Since the Romberg extrapolation is not applied in this example, 
+there is no difference in procedures of $n$-step calculation of 
+$M$ samples by the EM scheme and the NN algorithm.  The only 
+difference between the NV and the other two is the way of 
+giving a sample point to {\tt next\_SDE\_WA}.  
+\begin{itembox}[l]{{\bf cc35-EM-NN}}
+\begin{listing}[1]{1}
+int M;
+double sum;
+double *tmp_pt
+for (sum=0.0, i=0; i< M; i++){
+
+  /************************************************/
+   for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k<n; 
+        k++){
+
+        /*************************************/
+        next_SDE_WA(sl, dt, x[0], x[1], sp);
+        tmp_pt=x[0];
+        x[0]=x[1];
+        x[1]=tmp_pt;
+	
+    }/* for k */
+    sum +=pf_f(x[0][2], K);
+ }/* for i */
+ printf("\n%.12e\n", sum/(double)M);
+\end{listing}
+\end{itembox}
+\begin{itembox}[l]{{\bf cc35-NV}\quad({\tt sde\_wa\_manual\_program\_sa\_nv.c})}
+\begin{listing}[1]{1}
+int M;
+double sum;
+double *tmp_pt
+for (sum=0.0, i=0; i< M; i++){
+
+  /************************************************/
+   for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k<n; 
+        k++){
+
+        /*************************************/
+        next_SDE_WA(sl, dt, x[0], x[1], &sp);
+        tmp_pt=x[0];
+        x[0]=x[1];
+        x[1]=tmp_pt;
+	
+    }/* for k */
+    sum +=pf_f(x[0][2], K);
+ }/* for i */
+ printf("\n%.12e\n", sum/(double)M);
+\end{listing}
+\end{itembox}
+\newpage
+\subsubsection{Freeing objects}
+Freeing procedure is exactly the same as the previous example.
+
+%\begin{verbatim}
+%double pf_f(double x, double K){
+%  return (x > K)? x-K : 0.0;
+%}
+%\end{verbatim}
+\newpage
+\section{Whole source codes of examples}
+Source codes of two examples discussed in the pervious section are 
+given in this section. 
+
+In the first example, the NN algorithm with the Romberg is taken while the 
+naive NV algorithm is in the second example.
+\subsection{Asian option under Heston SV model}
+\subsubsection{{\tt sde\_wa\_manual\_program\_ah\_system.h}}
+%\verbatimtabinput{sde_wa_manual_program_ah_system.h}
+\listinginput[1]{1}{sde_wa_manual_program_ah_system.h}
+\newpage
+\subsubsection{{\tt sde\_wa\_manual\_program\_ah\_system.c}}
+\listinginput[1]{1}{sde_wa_manual_program_ah_system.c}
+\newpage
+\subsubsection{{\tt sde\_wa\_manual\_program\_ah\_nn.c}}
+\listinginput[1]{1}{sde_wa_manual_program_ah_nn.c}
+
+\newpage
+\subsection{Stochastic Area}
+\subsubsection{{\tt sde\_wa\_manual\_program\_sa\_system.h}}
+\listinginput[1]{1}{sde_wa_manual_program_sa_system.h}
+\newpage
+\subsubsection{{\tt sde\_wa\_manual\_program\_sa\_system.c}}
+\listinginput[1]{1}{sde_wa_manual_program_sa_system.c}
+\newpage
+\subsubsection{{\tt sde\_wa\_manual\_program\_sa\_nv.c}}
+\listinginput[1]{1}{sde_wa_manual_program_sa_nv.c}
+
+\end{document}
