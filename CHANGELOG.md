@@ -1,0 +1,32 @@
+# Changelog
+
+## 1.1.0 (unreleased)
+
+Restoration of the library published on Google Sites (2011–2023). It is based
+on the version that corresponds to the manual (commit 9b15bfd, 2014-02-27).
+
+- Fixed: `alloc_SDE_WA_SYSTEM` left `exp_sV`, `drift_corrector` and
+  `sde_type` uninitialised; NV tested `exp_sV[i] == NULL` on garbage unless
+  the user had set every entry.
+- Fixed: a missing Jacobian (`drift_corrector[i] == NULL`) crashed EM with the
+  Stratonovich form and NV/NN with the Itô form; it is now reported as
+  `SDE_WA_EINVAL`.
+- Fixed: memory allocation failures were not checked.
+- Changed: `sde_wa_butcher` returns an error code instead of calling `exit(0)`
+  for an invalid Runge–Kutta order, and `alloc_SDE_WA_SLTN` rejects it.
+- Changed: non-zero return values of user functions are propagated as
+  `SDE_WA_EVF`; `next_SDE_WA` validates its arguments.
+- Changed: the Itô/Stratonovich drift conversion evaluates each $V_i$ and its
+  Jacobian once instead of `dim_y` times.
+- Added: descriptive enumeration names (`ITO_SDE`, `STR_SDE`,
+  `Euler_Maruyama`, `Ninomiya_Victoir`, `Ninomiya_Ninomiya`, `Coin_T`,
+  `Coin_H`). The 1.0 names remain available unless `SDE_WA_NO_LEGACY_NAMES` is
+  defined.
+- Added: function pointer typedefs, `extern "C"` guards, version macros.
+- Added: CMake and Makefile builds, tests (including a deterministic
+  weak-order test), a self-contained example, CI.
+- The numerical results are identical to those of the 2014 version.
+
+## 1.0 (2011)
+
+First public release, documented in CARF-F-274.

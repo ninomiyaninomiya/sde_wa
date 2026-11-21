@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+message: "If you use SDE_WA, please cite the papers of the schemes you use and the library as below."
+title: "SDE_WA: SDE Weak Approximation Library"
+type: software
+authors:
+  - family-names: Ninomiya
+    given-names: Mariko
+  - family-names: Ninomiya
+    given-names: Syoiti
+version: 1.1.0
+license: LGPL-2.1-only
+keywords:
+  - stochastic differential equations
+  - weak approximation
+  - Ninomiya-Victoir scheme
+  - Ninomiya-Ninomiya scheme
+  - Kusuoka approximation
+  - Monte Carlo
+preferred-citation:
+  type: report
+  title: "SDE Weak Approximation Library (SDE_WA) (version 1.0)"
+  authors:
+    - family-names: Ninomiya
+      given-names: Mariko
+  institution:
+    name: "Center for Advanced Research in Finance, Faculty of Economics, The University of Tokyo"
+  number: "CARF-F-274"
+  year: 2011
+  url: "http://EconPapers.repec.org/RePEc:cfi:fseres:cf274"
+references:
+  - type: article
+    title: "Weak Approximation of Stochastic Differential Equations and Application to Derivative Pricing"
+    authors:
+      - family-names: Ninomiya
+        given-names: Syoiti
+      - family-names: Victoir
+        given-names: Nicolas
+    journal: "Applied Mathematical Finance"
+    volume: 15
+    issue: 2
+    start: 107
+    end: 121
+    year: 2008
+    doi: "10.1080/13504860701413958"
+  - type: article
+    title: "A new higher-order weak approximation scheme for stochastic differential equations and the Runge-Kutta method"
+    authors:
+      - family-names: Ninomiya
+        given-names: Mariko
+      - family-names: Ninomiya
+        given-names: Syoiti
+    journal: "Finance and Stochastics"
+    volume: 13
+    issue: 3
+    start: 415
+    end: 443
+    year: 2009
+    doi: "10.1007/s00780-009-0101-4"
