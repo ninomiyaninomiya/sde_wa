@@ -1,1 +1,1557 @@
-%% $Author: mariko $%% $Date: 2011/11/25 01:36:42 $%% $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual/RCS/sde_wa_manual_presentation.tex,v $%% $Revision: 1.26 $%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\documentclass[a4paper,landscape,leqno]{slides}%\documentclass[a4paper,leqno]{prosper}\usepackage{amsmath}\usepackage{amssymb}%\usepackage{graphicx}\usepackage{epsfig}\usepackage{enumerate}\usepackage{ulem}\usepackage{eufrak}\usepackage{latexsym}\usepackage{amscd}\usepackage{theorem}\usepackage{shadow}%\usepackage{pxfonts}\usepackage{ascmac}\usepackage{colortbl}\newcommand{\bhline}[1]{\noalign{\hrule height #1}}\newcommand{\bvline}[1]{\vrule width #1}\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}\newtheorem{proposition}{Proposition}\newtheorem{corollary}{Corollary}\newtheorem{definition}{Definition}\newtheorem{example}{Example}\newtheorem{remark}{Remark}\newtheorem{notation}{Notation}\theoremstyle{plain}\newtheorem{thm}{Theorem}\newtheorem{lem}{Lemma}\newtheorem{prop}{Proposition}%\newtheorem*{cor}{Corollary}%\theoremstyle{definition}\newtheorem{defn}{Definition}\newtheorem{exmp}{Example}%\theoremstyle{remark}%\newtheorem{note}{Note}\newtheorem{Ack}{Acknowledgment}\newtheorem{claim}{Claim}\DeclareMathOperator{\card}{card}\DeclareMathOperator{\grad}{grad}\DeclareMathOperator{\variance}{Var}\DeclareMathOperator{\expect}{E}\DeclareMathOperator{\image}{Im}\DeclareMathOperator{\hausdorff} 		    {\mathbin{{\vdash\mspace{-11.0mu}\dashv}}}\DeclareMathOperator{\isom}		    {\mathrel{\bar{\sim}}}\def\ODp#1#2{#1^{({\rm ord}\,p),#2}}\def\NCUB#1#2{#1^{({\rm New}),#2}}\def\NV#1#2{#1^{({\rm NV}),#2}}\def\NN#1#2{#1^{({\rm NN}), #2}}\def\EMn#1#2{#1^{({\rm EM}),#2}}\def\RK#1{{\rm RK}^{[#1]}}\def\MC{{\rm MC}}\def\QMC{{\rm QMC}}\def\VAR{{\rm Var}}\def\PROB{{\rm Prob}}\def\ltree#1{\mathbf{#1}}\def\ODp#1#2{\mbox{$#1^{({\rm ord}\,p),#2}$}}%%%%%%%%%%%%%%%%%%% preamble end %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{document}\title{Šm—¦”÷•ª•û’ö®‚Ì‚Ÿã‹ß—(“í‰ª‹ß—)—pƒvƒƒOƒ‰ƒ€ƒ‰ƒCƒuƒ‰ƒŠ‚ÌŒöŠJ‚Æg—p–@‚Ìƒ`ƒ…[ƒgƒŠƒAƒ‹}\author{“Œ‹‘åŠw‘åŠw‰@ŒoÏŠwŒ¤‹†‰È\\ “ñ‹{ ^—q}\date{•½¬23”N12Œ1“ú\\\vspace{2cm}{\small This research was partly supported by Center for Advanced Research in Finance at Graduate School of Economics, the University of Tokyo and by the Grant-in-Aid for Young Scientists(B) of Japan Society for the Promotion of Science, 23730297, 2011.}}\maketitle%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{Contents : }\\\begin{enumerate}[I]\item Introduction\item 3í—Ş‚Ì‹ß—ƒAƒ‹ƒSƒŠƒYƒ€‚ÌĞ‰î\item ƒ‰ƒCƒuƒ‰ƒŠ‚ÌŠT—v\item ƒ`ƒ…[ƒgƒŠƒAƒ‹ (Asian Heston model \& Stochastic Area)\item ¡Œã‚Ì‰ü—Ç$\cdot$”­“W\end{enumerate}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\large{\textbf{I. Introduction}}\\\textbf{1.1 ƒ‰ƒCƒuƒ‰ƒŠ‚Ìì¬‚Ì–Ú“I}\\Šm—¦”÷•ª•û’ö®(SDE)‚Ì‚Ÿã‹ß—è–@(“í‰ª‹ß—)‚Ì, ƒtƒ@ƒCƒiƒ“ƒX‚Ì–â‘è‚É‘Î‚·‚é—L—p«‚ğ¦‚·Œ¤‹†Œ‹‰Ê‚ªŠù‚É”­•\‚³‚ê‚Ä‚¢‚é. À–±‰Æ‚âŒ¤‹†Ò‚É‚Æ‚Á‚Ä‚±‚Ì‹ß—è–@‚ª‚æ‚èˆµ‚¢ˆÕ‚¢‚à‚Ì‚Æ‚È‚é‚æ‚¤, “í‰ª‹ß—‚Ì‚½‚ß‚ÌCŒ¾Œê‚É‚æ‚éƒvƒƒOƒ‰ƒ€ƒ‰ƒCƒuƒ‰ƒŠ(SDE\_WA)‚ğì¬‚µ‚½. \end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{1.2. Šm—¦”÷•ª•û’ö®‚Ìã‹ß—}\\$X(t,x):$ a diffusion proccess defined by\begin{equation}\label{eq:SDE}\begin{split}    X(t,x)&=x+\sum_{i=0}^{d}\int_{0}^{t}V_i\left(X(s,x)\right)\circ dB^i(s),\\    \text{where}&\quad V_i\in C^\infty_b(\mathbb{R}^N; \mathbb{R}^N),\\     &B^0(t)=t,\quad (B^1(t), \dots, B^d(t))\ \text{: $d$-dim. Std. BM,}\\     &\circ dB^i(s)\ \text{: Stratonovich integral.}  \end{split}\end{equation}ã‹ß—‚Æ‚Í$\cdots$\\$E[f(X(T,x))](=:P_Tf(x))$‚Ì‹ß—. \\simulation‚É‚æ‚é‹ß— :\\˜A‘±‹æŠÔ$[0,T]$‚É’è‹`‚³‚ê‚½$X$‚ğ$n$ŒÂ‚Ìdiffusion processes‚Å‹ß—‚·‚é.\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf example : Asian option under the Heston model}\\{\smallHeston model:{\small\begin{equation*}  \begin{split}    X_1(t, x) &= x_1+\int_0^t\mu X_1(s, x)\,ds    +\int_0^t X_1(s, x)\sqrt{X_2(s,x)}\,dB^1(s), \\    X_2(t, x) &= x_2+\int_0^t\alpha    \left(\theta - X_2(s, x)\right)\,ds +\int_0^t\beta    \sqrt{X_2(s, x)}\,\left(\rho dB^1(s)+\sqrt{1-\rho^2}dB^2(s)\right) \\    X_3(t,x) &= \int_0^tX_1(s,x)\,ds.  \end{split}\end{equation*}}$$\text{Payoff} = \max\left(\frac{X_3(T, x)}{T} - K, 0\right)$$}$$\text{Price}=E\left[\max\left(\frac{X_3(T,x)}{T}-K, 0\right)\right]$$\\\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{1.3 ‹ß—‚ÌŸ”‚ÆRomberg extrapolation}\\{\small\begin{itemize}\item {\bf ã‹ß—‚ÌŸ”}\\$X(T,x)$‚É‘Î‚µ‚ ‚éŠm—¦‰ß’ö‚Ì‘°$\left\{X^\delta(\cdot,\cdot)\right\}_{\delta>0}$‚ª‘¶İ‚µ, ˆÈ‰º‚ğ–‚½‚·‚Æ‚·‚é:‚ ‚é’è”$K$‚Æ$\delta_0$‚ª‘¶İ‚µ, $\delta\in(0,\delta_0)$‚É‘Î‚µ\begin{equation*}\left|E[(f(X(T,x)))]-E[f(Y(T,x))]\right|\leq K\delta^p\end{equation*}‚ª¬‚è—§‚Â. ‚±‚Ì‚Æ‚«‚±‚Ì‘°‚ğ$X$‚É‘Î‚·‚é$p$Ÿ‚Ìã‹ß—‚ÆŒÄ‚Ô.\item {\bf Romberg extrapolation}\\$p$Ÿã‹ß—$\{\ODp{X}{n}_{k/n}\}_{k=0,\dots,n}$‚É‘Î‚µˆÈ‰º‚ğ–‚½‚·’è”$K_f$‚ª‘¶İ‚·‚é‚Æ‚·‚é:\begin{equation*}  E\left[f\left(\ODp{X}{n}_{1}\right)\right]  -E\left[f\left(X(1,x)\right)\right]  = K_f\frac{1}{n^p} + O\left(\frac{1}{n^{p+1}}\right).\end{equation*}‚±‚Ì‚Æ‚«$(p+1)$Ÿ‚Ì‹ß—‚ªˆÈ‰º‚Ì‚æ‚¤‚É’B¬‚Å‚«‚é:\begin{equation}\label{eq:RE2}  \frac{2^{p}}{2^{p}-1}E\left[f\left(\ODp{X}{2n}_{1}\right)\right]-\frac{1  }{2^{p}-1}E\left[f\left(\ODp{X}{n}_{1}\right)\right].\end{equation}\end{itemize}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\Large \textbf{II. 3í—Ş‚Ì‹ß—ƒAƒ‹ƒSƒŠƒYƒ€‚ÌĞ‰î}}\\ˆÈ‰º$0=t_0< t_1<\cdots<t_n-1<t_n=T$‚Æ‚µ, $\Delta t_k=t_k-t_{k-1}$.\\{\bf 2.1 Euler--ŠÛR–@($1$Ÿ‚Ìã‹ß—)}\\\begin{equation*}\begin{split}    \EMn{X}n_0 &= x, \\    \EMn{X}n_{t_k} &=\EMn{X}n_{t_{k-1}} +\Delta t_k\tilde{V}_0    \left(\EMn{X}n_{t_{k-1}}\right)+\sqrt{\Delta t_k}\sum_{i=1}^d    V_i\left(\EMn{X}n_{t_{k-1}}\right)Z^i_k\end{split}\end{equation*}where $\tilde{V}_0$: the conversion of $V_0$ to a drift in an Ito SDE, and\\\hspace{2cm} $Z_1,\dots Z_n\sim_{i.i.d}N_d(0,1)$.\\\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{2.2 “í‰ª‹ß—--NVƒAƒ‹ƒSƒŠƒYƒ€($2$Ÿ‚Ìã‹ß—)}\begin{small}\begin{equation*}\begin{split}& \NV{X}n_0:=x\\& \NV{X}n_{t_k}:=\\&\begin{cases}\exp\left(\frac{\Delta t_kV_0}{2}\right)\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)\exp\left(\sqrt{\Delta t_k}Z^2_kV_2\right)\cdots\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)\exp\left(\frac{\Delta t_kV_0}{2}\right)\NV{X}n_{t_{k-1}},\\\hspace{12cm}\text{if}\, \Lambda_k=+1\\\exp\left(\frac{\Delta t_kV_0}{2}\right)\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)\exp\left(\sqrt{\Delta t_k}Z^{d-1}_kV_{d-1}\right)\cdots\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)\exp\left(\frac{\Delta t_kV_0}{2}\right)\NV{X}n_{t_{k-1}},\\\hspace{12cm}\text{if}\, \Lambda_k=-1,\end{cases}\end{split}\end{equation*}\end{small}where $(\Lambda_k, Z_k)$'s are $n$-ind. r.v.'s s.t. $\Lambda_k$ is a Bernoulli r.v.ind. of $Z_k\sim N_d(0,1)$ \begin{equation*}\begin{array}{r}\text{\underline{{\bf $\exp\left(sV_i\right)y$‚ÌŒvZ : explicit form or numerical intecrator}}} \\\text{(ex. Runge--Kutta–@)}\end{array}\end{equation*}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{2.3 “í‰ª‹ß—--NNƒAƒ‹ƒSƒŠƒYƒ€($2$Ÿ‚Ìã‹ß—)}{\small   \begin{equation*}\begin{split}    &\NN{X}n_0 := x, \\    &\NN{X}n_{t_k} :=    \exp\left(    \frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}S^i_{1,k}V_i    \right)    \exp\left(    \frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}{S^i_{2,k}}V_i    \right)\NN{X}n_{t_{k-1}}\end{split}\end{equation*}}where $\left(S^i_{j,k}\right)_{\substack{i\in\{1,\dots,d\}, j\in\{1,2\}\\    k\in\{1,\dots,n\}}}$ are constructed by \begin{equation}  \begin{pmatrix}    S^i_{1,k} \\    S^i_{2,k}  \end{pmatrix}=  \begin{pmatrix}    1/2 & 1/\sqrt{2} \\    1/2 & -1/\sqrt{2}  \end{pmatrix}  \begin{pmatrix}    \eta^i_{1,k} \\    \eta^i_{2,k}  \end{pmatrix},\quad  \text{where $\eta^i_{j,k}\mathop{\sim}^{i.i.d.} N(0,1)$.}\end{equation}\underline{{\bf $\exp\left(W\right)y$‚ÌŒvZ : Runge--Kutta–@}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{2.4 Romberg extrapolation‚ğ—p‚¢‚éÛ‚Ì’ˆÓ}\begin{itemize}\item{\bf  Romberg extraploation‚ÌŒW”F}\begin{equation*}\begin{split}\text{EM} \Longrightarrow & \frac{2^{p}}{2^{p}-1}=2,\quad \frac{1}{2^{p}-1}=1\\\text{NV or NN} \Longrightarrow & \frac{2^{p}}{2^{p}-1}=\frac{4}{3},\quad \frac{1}{2^{p}-1}=\frac{1}{3}\end{split}\end{equation*}\item{\bf Runge--Kutta–@‚ÌŸ”$m$}\begin{equation*}\begin{split}\text{naive NV or naive NN} & \Longrightarrow m=5\\\text{(NV or NN) + Romberg } & \Longrightarrow m=7\end{split}\end{equation*}ŒvZ–@F$2\times$(ã‹ß—‚ÌŸ”)$+1=m$\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\Large \textbf{III. SDE\_WA‚ÌŠT—v}}\\\textbf{SDE\_WA‚Ìg—p}\\{\small\begin{itembox}[l]{SDE system and 1-step calc.}\begin{verbatim}  enum ALG alg;  int m_moment;  SDE_WA_SYSTEM *sde;  SDE_WA_SLTN *sl;  double *em_sp;  RV_NV nv_sp;  double *nn_sp;  sde=alloc_SDE_WA_SYSTEM(3, 2, &params);  /****** instantiate SDE system obj. ********/  sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);\end{verbatim}\end{itembox}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{itembox}[l]{SDE system and 1-step calc. (conti.)}\begin{verbatim} switch (alg){ case E_M:    em_sp=(double *)malloc(sizeof(double)*sde->dim_BM); break; case N_V:    nv_sp.rv_nv_n=(double *)malloc(sizeof(double)*sde->dim_BM); break; case N_N:    nn_sp=(double *)malloc(sizeof(double)*2*sde->dim_BM); break; } switch (alg){ case E_M:     /** set normally distributed numbers to em_sp **/      next_SDE_WA(sl, dt, y, dy, em_sp); break; case N_V:      /** set nv_sp.rv_nv_b= H or T **/      /** set normally distributed numbers to nv_sp.rv_nv_n **/      next_SDE_WA(sl, dt, y, dy, &nv_sp); break; case N_N:       /** set normally distributed numbers to nn_sp **/       next_SDE_WA(sl, dt, y, dy, nn_sp); break; }\end{verbatim}\end{itembox}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{3.1 SDE system}\\{\tt SDE\_WA\_SYSTEM} : SDE‚ÉŠÖ‚·‚éî•ñ‚ğmember‚É‚Âdata type. \begin{itemize}\item {\tt enum SDE\_type sde\_type} : ITO(=0) or STR(=1)\item {\tt V[}$i${\tt ]} $\Longleftrightarrow$ $V_i$ ,$i=0,1,\dots, d$ \\{\tt int V[}$i${\tt ](const double y[], double dy[], void *params);}{\small\begin{equation*}\left.\begin{array}{l}\left({\tt y[0]},\dots, {\tt y[}N-1{\tt ]}\right) :\text{‰Šú’lƒxƒNƒgƒ‹},\\ \left({\tt dy[0]},\dots, {\tt dy[}N-1{\tt ]}\right) : \text{$V_i$(y)‚ÌŒ‹‰Ê‚Ì‚½‚ß‚Ì—Ìˆæ},\\{\tt params} : \text{ƒpƒ‰ƒ[ƒ^‚Ö‚Ìƒ|ƒCƒ“ƒ^}\end{array}\right\} \Longrightarrow \left(\begin{array}{l}{\tt dy[0]}\\\vdots\\ {\tt dy[N-1]}\end{array}\right)=V_i({\tt y})\end{equation*}}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt drift\_corrector[}$i${\tt ]} $\Longleftrightarrow$ $\partial V_i(y)/\partial y$,$i=0,1,\dots, d$\\ {\small{\tt  int drift\_corrector[}$i${\tt ](const double y[], double *dVdy[], void *params);}\begin{equation*}\left.\begin{array}{l}\left({\tt y[0]},\dots, {\tt y[}N-1{\tt ]}\right) :\text{‰Šú’lƒxƒNƒgƒ‹},\\ {\tt dVdy[}j{\tt ][}k{\tt ]} : \text{$\frac{\partial V^j_i(y)}{\partial y_k}$‚ÌŒ‹‰Ê‚Ì‚½‚ß‚Ì—Ìˆæ}\\{\tt params} : \text{ƒpƒ‰ƒ[ƒ^‚Ö‚Ìƒ|ƒCƒ“ƒ^}\end{array}\right\}\Longrightarrow\begin{array}{l}{\tt dVdy[}j{\tt ][}k{\tt ]}=\frac{\partial V_i^{j+1}(y)}{\partial y_k}\\j,k=0,1,\dots, N-1\end{array}\end{equation*}}\item {\tt exp\_sV[}$i${\tt ]} $\Longleftrightarrow$ $\exp{\left(sV_i\right)y}$, $i=0,1,\dots, d$\\{\small {\tt int exp\_sV[}$i${\tt ](double s, const double y[], double exp\_sVy[], void *params);}}\begin{multline*}\left.\begin{array}{l}{\tt s}: \text{ŠÔ•}\\\left({\tt y[0]},\dots, {\tt y[}N-1{\tt ]}\right) :\text{‰Šú’lƒxƒNƒgƒ‹},\\ {\tt exp\_sVy[}j{\tt ]} : \text{$\exp\left(sV_i\right)y$‚ÌŒ‹‰Ê‚Ì$j$¬•ª‚Ì‚½‚ß‚Ì—Ìˆæ},\\{\tt params} : \text{ƒpƒ‰ƒ[ƒ^‚Ö‚Ìƒ|ƒCƒ“ƒ^}\end{array}\right\}\\\Longrightarrow \left({\tt exp\_sVy[0]},\dots,{\tt exp\_sVy[}N-1{\tt ]}\right)=\exp\left({\tt s}V_i\right)({\tt y})\end{multline*}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt dim\_y} $\Longleftrightarrow$ $N$ : ‹óŠÔŸŒ³\item {\tt dim\_BM} $\Longleftrightarrow$ $d$ : ƒuƒ‰ƒEƒ“‰^“®‚ÌŸŒ³\item {\tt params} : ƒpƒ‰ƒ[ƒ^‚Ö‚Ìƒ|ƒ“ƒ^\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{3.2 One-step calculator}\\{\tt SDE\_WA\_SLTN} : 1-step calculator‚Ì‚½‚ß‚Ì—Ìˆæ\begin{itemize}\item {\tt enum ALG alg} : {\tt E\_M}, {\tt N\_V}, or {\tt N\_N} \item {\tt mth\_is} : $5$ or $7$ : Runge--Kutta–@‚ÌŸ”\\{\bf remark:} Runge--Kutta–@‚ğg—p‚µ‚È‚¢ê‡(EM, NV)‚Å‚à$5$‚Ü‚½‚Í$7$‚Ì‚Ç‚¿‚ç‚©‚ğ•K‚¸İ’è‚·‚é.  \item {\tt sde}: {\tt SDE\_WA\_SYSTEM}data type object‚Ö‚Ìƒ|ƒCƒ“ƒ^\\\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{3.3 1ƒXƒeƒbƒv‚ÌŒvZ}\\ŠÖ”{\tt next\_SDE\_WA}‚ÉˆÈ‰º‚Ìˆø”‚ğ—^‚¦‚é‚Æ1ƒXƒeƒbƒv‚ÌŒvZ‚ªs‚í‚ê‚é.{\small\begin{itemize}\item{\tt SDE\_WA\_SLTN *sl} \item{\tt double dt} /* time interval */\item{\tt double y[]} /* initial values */\item{\tt double dy[]} /* result of 1-step calculation */\item{\tt void *rv}  /* sample point */\end{itemize}}{\bf remark:}{\tt rv}‚ÍƒAƒ‹ƒSƒŠƒYƒ€‚É‚æ‚Á‚ÄŒ^‚ªˆÙ‚È‚é.\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 3.3.1 ƒAƒ‹ƒSƒŠƒYƒ€‚Æ{\tt rv}‚ÌŒ^}{\small\begin{center}\begin{tabular}{|l!{\bvline{2pt}}l|l|}\hline{\tt alg.} & data type of {\tt rv} & correspondence($i=0,\dots, d-1$) \\\bhline{2pt}{\tt E\_M} & {\tt double *} & {\tt rv[$i$]}$=Z^{i+1}_k$\\\hline{\tt N\_V} & {\tt RV\_NV *} & {\tt rv.rv\_nv\_b}$=\Lambda_k$\\ & & {\tt rv.rv\_nv\_n[$i$]}$=Z^{i+1}_k$\\\hline{\tt N\_N} & {\tt double *} & {\tt rv[$i$]}$=\eta^{i+1}_{1,k}$\\ & & {\tt rv[$d+i$]}$=\eta^{i+1}_{2,k}$\\\hline\end{tabular}\end{center}{\tt RV\_NV} data type is defined as :\begin{screen}\begin{verbatim} enum Bernoulli_rv {T=0, H=1};  typedef struct {   enum Bernoulli_rv rv_nv_b;   double *rv_nv_n; } RV_NV;\end{verbatim}\end{screen}}%{\small%\begin{itemize}%\item EM‚Ìê‡\\%{\tt rv}‚Í”z—ñ$Z^1,\dots, Z^d$‚Ö‚Ìƒ|ƒCƒ“ƒ^.%\item NV‚Ìê‡\\%{\tt RV\_NV}Œ^‚ªˆÈ‰º‚Å’è‹`‚³‚ê‚Ä‚¢‚é. %{\small%\begin{screen}%\begin{verbatim}% enum Bernoulli_rv {T=0, H=1}; % typedef struct {%   enum Bernoulli_rv rv_nv_b;%   double *rv_nv_n;% } RV_NV;%\end{verbatim}%\end{screen}%}%1‚Â–Ú‚Ìmember‚É$\Lambda$, 2‚Â–Ú‚Ì%member‚É$Z^1,\dots, Z^d$‚Ì”z—ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^“ü‚Á‚Ä‚¢‚é.\\%{\tt rv}‚Í{\tt RV\_NV}Œ^‚Ö‚Ìƒ|ƒCƒ“ƒ^.%\item NN‚Ìê‡\\%{\tt rv}‚Í”z—ñ$\eta^1_{1,k},\eta^2_{1,k},\dots, \eta^d_{1,k}, %\eta^1_{2,k}, \eta^2_{2,k}, \dots, \eta^d_{2,k}$‚Ö‚Ìƒ|ƒCƒ“ƒ^.%\end{itemize}%}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{3.4 ƒIƒuƒWƒFƒNƒg‚Ì‰ğ•ú}\\‰ğ•ú‚·‚×‚«ƒIƒuƒWƒFƒNƒg‚Í{\tt SDE\_WA\_SYSTEM}Œ^‚Ì—Ìˆæ‚Æ{\tt SDE\_WA\_SLTN}Œ^‚Ì—Ìˆæ. \\{\tt SDE\_WA\_SLTN} data type‚Ì—Ìˆæ‚ÍSDE system‚Ìmember‚ğ—p‚¢‚Ä‰ğ•ú‚³‚ê‚é‚½‚ß, ‰ğ•ú‚·‚éÛ‚É‚à1-step calculator object‚Ì—Ìˆæ‚Ì‰ğ•ú‚ğæ‚És‚¤•K—v‚ª‚ ‚é.\begin{itembox}[l]{—Ìˆæ‚Ì‰ğ•ú‚Ì‚½‚ß‚ÌŠÖ”(‡˜‚É’ˆÓ!!)}{\tt free\_SDE\_WA\_SLTN(SDE\_WA\_SLTN *sltn);}\\{\tt free\_SDE\_WA\_SLTN(SDE\_WA\_SYSTEM *sde);}\end{itembox}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{3.5 ƒ‰ƒCƒuƒ‰ƒŠ‚ğ—p‚¢‚½ƒvƒƒOƒ‰ƒ€‚Ì‘å‚Ü‚©‚È—¬‚ê}\\{\small\begin{enumerate}\item SDE system‚Ìdata type {\tt SDE\_WA\_SYSTEM}‚Ö‚Ìƒ|ƒCƒ“ƒ^({\tt sde}‚Æ‚·‚é)‚ğéŒ¾‚·‚é\item {\tt sde}‚Ìw‚·—Ìˆæ({\tt SDE\_WA\_SYSTEM} data type)‚ğŠm•Û‚·‚é\item {\tt SDE\_WA\_SYSTEM} data type object‚Ìmember‚ÉŠ„‚è‚ ‚Ä‚éŠÖ”‚ğ’è‹`‚·‚é\item {\tt sde}‚ğã‚ÌŠÖ”‚ğ—p‚¢‚Äinstantiate‚·‚é\item 1-step calculator‚Ìdata type {\tt SDE\_WA\_SLTN}‚Ö‚Ìƒ|ƒCƒ“ƒ^({\tt sl}‚Æ‚·‚é)‚ğéŒ¾‚·‚é\item {\tt sl}‚Ìw‚·—Ìˆæ({\tt SDE\_WA\_SLTN}data type)‚ğŠm•Û‚·‚é\item 1-step calculation‚ÌŠÔ•, ‰Šú’l‚Ì”z—ñ, ŒvZŒ‹‰Ê‚ğ•Û‘¶‚·‚é”z—ñ, 1step•ª‚Ìsample point‚Ì”z—ñ“™‚ğŒˆ‚ß‚é\item 1-step calculation‚ğs‚¤\item 7,8‚ğ$n$step•ªŒJ‚è•Ô‚·(ƒTƒ“ƒvƒ‹$1$‚Â•ª‚ÌŒvZ)\item 9‚ğ$M$‰ñŒJ‚è•Ô‚µ($M$:ƒTƒ“ƒvƒ‹”), •½‹Ï‚ğæ‚é\item {\tt sl}‚Æ{\tt sde}‚ğfree‚·‚é\end{enumerate}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\Large \textbf{IV. g—p—á}}\\\textbf{4.1 Asian-Heston model (Ito SDE)}\\{\small \begin{equation}\label{AH_SDE}  \begin{split}    X^1(t, x) =& x^1+\int_0^t\mu X^1(s, x)\,{\mathrm d}s    +\int_0^t X^1(s, x)\sqrt{X^2(s,x)}\,{\mathrm d}B^1(s), \\    X^2(t, x) =& x^2+\int_0^t\alpha    \left(\theta - X^2(s, x)\right)\,{\mathrm d}s    +\int_0^t\beta    \sqrt{X^2(s, x)}\rho\,{\mathrm d}B^1(s)\\    &\quad\quad\quad\quad+\int_0^t\beta    \sqrt{X^2(s,x)(1-\rho^2)}\,{\mathrm d}B^2(s)\\    X^3(t,x) =& 0 + \int_0^tX_1(s,x)\,{\mathrm d}s + \int_0^t 0\,{\mathrm d}B^1(s)    +\int_0^t 0 \,{\mathrm d}B^2(s)  \end{split}\end{equation}where \\\begin{tabular}{l}$x = (x_1, x_2,0) \in(\mathbb{R}_{>0})^3$,\\$(B^1(t), B^2(t))$: a two-dimensional standard BM (i.e. $d=2$),\\$-1\leq\rho\leq 1$, and $\alpha$, $\theta$, $\mu>0$ param.'s s.t. $2\alpha\theta-\beta^2>0$\end{tabular}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf Asian Heston model‚Ì“Á’¥}\\\begin{itemize}\item $\tilde{V}_0\neq V_0$ i.e. Ito SDE $\neq$ Stratonovich SDE\\\item $d=2$ (i.e. multi-dimensional) \& non-commutative \\$\Rightarrow$ “í‰ª‹ß—ˆÈŠO‚Ìè–@‚Å‚Í¢“ï\item $\exp\left(sV_0\right)$ does {\bf NOT} have explicit form \\$\Rightarrow$ NV‚ğ—p‚¢‚éê‡‚ÍRunge--Kutta‚ª“K—p‚³‚ê‚é\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\bf{4.1.1 {\tt SDE\_WA\_SYSTEM}Œ^‚Ì—ÌˆæŠm•Û(3.5‚Ì1,2)}\\\begin{itembox}[l]{{\tt SDE\_WA\_SYSTEM} data type object‚Ì—ÌˆæŠm•Û‚Ì‚½‚ß‚ÌŠÖ”}{\tt SDE\_WA\_SYSTEM *alloc\_SDE\_WA\_SYSTEM(int N, int d, void *params)}\end{itembox}ƒpƒ‰ƒ[ƒ^‚Ì‘g($\alpha$, $\beta$, $\mu$, $\rho$, $\theta$)‚ÌŒ^‚ğ’è‹`‚·‚é. {\small \begin{screen}\begin{verbatim}struct AH_params{  double alpha;  double beta;  double mu;  double rho;  double theta;};\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itembox}[l]{Asian[Heston model‚ÌSDE system object‚Ì—ÌˆæŠm•Û}{\tt struct AH\_params ah\_params; }\\{\tt SDE\_WA\_SYSTEM *sde;}\\{\tt sde=alloc\_SDE\_WA\_SYSTEM(3, 2, \&ah\_params);}\end{itembox}SDE system object‚ÍˆÈ‰º‚Ìmembers‚ğ‚Â(‚±‚Ì“_‚Å‚Í‹ó‚Ì‚à‚Ì‚à‚ ‚é){\small\begin{itemize}\item {\tt enum SDE\_type sde\_type;}\item {\tt int (**V)(const double y[], double dy[], void *params);}\item {\tt int (**drift\_corrector)(const double y[], double *dVdy[], void *params);}\item {\tt int (**exp\_sV)(double s, const double y[], double exp\_sVy[], void *params);}\item {\tt int dim\_y;}\item {\tt int dim\_BM;}\item {\tt void *params;}\end{itemize}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide} {\bf 4.1.2 SDE system object ‚Ì instantiation(3.5‚Ì3,4)}\\\begin{itemize}\item {\small \begin{screen}{\tt sde->sde\_type=ITO;}\end{screen}}\eqref{AH_SDE}‚ÍItoŒ^‚ÌSDE‚Å‚ ‚é. (StratonovichŒ^‚Å’è‹`‚·‚éê‡‚É‚Í{\tt ITO}‚ğ{\tt STR}‚É‚·‚é.) \item {\tt sde->V}\\$\tilde{V}_0$, $V_1$, $V_2$‚É‘Î‰‚·‚é‚æ‚¤‚É{\tt ah\_V\_0}, {\tt ah\_V\_1}, {\tt ah\_V\_2}‚Æ‚¢‚¤ŠÖ”‚ğ’è‹`‚µ‚Ä‚¨‚«(ŸƒXƒ‰ƒCƒhˆÈ~), ‚»‚ê‚ç‚ğˆÈ‰º‚Ì‚æ‚¤‚É‘Î‰‚³‚¹‚é: {\small\begin{screen}\begin{verbatim}sde->V[0]=ah_V_0;sde->V[1]=ah_V_1;sde->V[2]=ah_V_2;\end{verbatim}\end{screen}}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$\tilde{V}_0\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}\mu y_1\\\alpha\left(\theta-y_2\right)\\y_1\end{array}\right)$ ‚æ‚è{\small \begin{screen}\begin{verbatim}int ah_V_0(const double y[], double dy[], void *params){    struct AH_params *pparams;  pparams=params;  dy[0]=pparams->mu*y[0];  dy[1]=pparams->alpha*(pparams->theta-y[1]);  dy[2]=y[0];  return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$V_1\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}y_1\sqrt{y_2}\\\beta\sqrt{y_2}\rho\\0\end{array}\right)$‚æ‚è{\small \begin{screen}\begin{verbatim}int ah_V_1(const double y[], double dy[], void *params){    struct AH_params pparams;  pparams=params;  dy[0]=y[0]*sqrt(y[1]);  dy[1]=(pparams->rho)*(pparams->beta)*sqrt(y[1]);  dy[2]=0.0;  return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$V_2\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}0\\\beta\sqrt{y_2(1-\rho^2)}\\0\end{array}\right)$‚æ‚è{\small\begin{screen}\begin{verbatim}int ah_V_2(const double y[], double dy[], void *params){    struct AH_params parameters;  parameters=*((struct AH_params *) params);  dy[0]=0.0;  dy[1]=(pparams->beta)*sqrt((1.0-(pparams->rho)*(pparams->rho))*y[1]);  dy[2]=0.0;  return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt sde->drift\_corrector}\\$\rightarrow$ ‚±‚Ìƒ‚ƒfƒ‹‚Å‚ÍNV or NN‚Å•K—v‚Æ‚È‚é : \\\quad $\cdot$ $\exp(sV_0)y$‚Ìexplicit form‚ª‚È‚¢ (Œãq) \\\quad $\cdot$ Ito SDE \\Ito SDE‚ğStratonovich SDE‚É•ÏŠ·‚·‚éÛ‚É—p‚¢‚ç‚ê‚é, $V_1$, $V_2$‚Ì•Î”÷•ª‚ğŠÖ”{\tt diff\_ah\_V\_1}, {\tt diff\_ah\_V\_2}‚Æ‚µ‚Ä’è‹`‚µ‚Ä‚¨‚­(ŸƒXƒ‰ƒCƒhˆÈ~).  ‚¢‚©‚È‚éSDE‚É‚¨‚¢‚Ä‚à$V_0$‚Ì•Î”÷•ª‚ª—p‚¢‚ç‚ê‚é‚±‚Æ‚Í‚È‚¢‚ª, —Ìˆæ‚Æ‚µ‚Ä‚ÍŠm•Û‚µ‚Ä‚ ‚é‚½‚ß, {\tt NULL}‚Æ‚·‚é. \begin{screen}\begin{verbatim}sde->drift_corrector[0]=NULL;sde->drift_corrector[1]=diff_ah_V_1;sde->drift_corrector[2]=diff_ah_V_2;\end{verbatim}\end{screen}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{equation*}\frac{\partial V_1}{\partial y}(y)=\left(\begin{array}{ccc}\sqrt{y_2} & \frac{y_1}{2\sqrt{y_2}} & 0\\0 & \frac{\beta\rho}{2\sqrt{y_2}} & 0\\0 & 0 & 0\end{array}\right),\\\frac{\partial V_2}{\partial y}(y)=\left(\begin{array}{ccc}0 & 0 & 0\\0 & \frac{\beta\sqrt{1-\rho^2}}{2\sqrt{y_2}} & 0\\0 & 0 & 0\end{array}\right)\end{equation*}‚Å‚ ‚é. ‚±‚±‚Å, $\frac{\partial V_i}{\partial y}(y)$‚Ì$(j,k)$—v‘f‚Í$\frac{\partial V_i^j}{\partial y_k}(y)$‚Å‚ ‚é.\\ã‚Ì2®‚É‘Î‰‚·‚éŠÖ”{\tt diff\_ah\_V\_1}, {\tt diff\_ah\_V\_2}‚ğˆÈ‰º‚Å’è‹`‚·‚é. \end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{screen}\begin{verbatim} int diff_ah_V_1(const double y[], double *dVdy[], void *params){   struct AH_params *pparams;   pparams=params;   dVdy[0][0]=sqrt(y[1]);   dVdy[0][1]=(y[0]/sqrt(y[1]))/2.0;   dVdy[0][2]=0.0;   dVdy[1][0]=0.0;   dVdy[1][1]=pparams->rho*pparams->beta/(sqrt(y[1])*2.0);   dVdy[1][2]=0.0;   dVdy[2][0]=0.0;   dVdy[2][1]=0.0;   dVdy[2][2]=0.0;   return SDE_WA_SUCCESS; }\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{screen}\begin{verbatim} int diff_ah_V_2(const double y[], double *dVdy[], void *params){   struct AH_params *pparams;   pparamets=params;    dVdy[0][0]=0.0;   dVdy[0][1]=0.0;   dVdy[0][2]=0.0;     dVdy[1][0]=0.0;   dVdy[1][1]=pparams->beta*sqrt(1-pparams->rho*pparams->rho)     /(sqrt(y[1])*2.0);   dVdy[1][2]=0.0;   dVdy[2][0]=0.0;   dVdy[2][0]=0.0;   dVdy[2][0]=0.0;   return SDE_WA_SUCCESS; }\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt sde->exp\_sV}\\: NVƒAƒ‹ƒSƒŠƒYƒ€‚Åg—p‚³‚ê“¾‚éexplicit form‚ÌŠÖ”ƒ|ƒCƒ“ƒ^‚Ì”z—ñ‚Ö‚Ìƒ|ƒCƒ“ƒ^{\small \begin{enumerate}\item $i=1,2$ ‚É‚Â‚¢‚Ä:\begin{enumerate}[(i)]\item explicit forms‚ğ‹‚ß‚é.\end{enumerate}$\Rightarrow$ ‚±‚Ìƒ‚ƒfƒ‹‚Å‚Í$\exp\left(sV_1\right)y$‚Æ$\exp\left(sV_2\right)y$‚Íexplicit forms‚ğ‚Â \\$\Rightarrow${\tt exp\_ah\_sVy\_1}‚Æ{\tt exp\_ah\_sVy\_2}‚ğ‘Î‰‚·‚é‚æ‚¤’è‹`‚·‚é.\item drift term (i.e. $i=0$)‚É‚Â‚¢‚Ä: \begin{enumerate}[(i)]\item Ito--Stratonovich conversion‚ğè“®‚Ås‚¤.\item $\exp\left(sV_0\right)y$‚Ìexplicit form‚Ì‘¶İ‚ğƒ`ƒFƒbƒN‚·‚é.\end{enumerate}$\Rightarrow$ ‚±‚Ìƒ‚ƒfƒ‹‚Ìê‡$\exp\left(sV_0\right)y$‚Ìexplicit form‚Í‚È‚¢. \\$\Rightarrow$ {\tt exp\_sV[0]=NULL}‚Æ‚·‚é. \end{enumerate}}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}NVƒAƒ‹ƒSƒŠƒYƒ€‚ğ—p‚¢‚éê‡‚ÍˆÈ‰º‚Ì—l‚É‚µ‚ÄˆÈã‚ÌŠÖ”‚ğ—p‚¢‚é:\begin{screen}\begin{verbatim}sde->exp_sV[0]=NULL;sde->exp_sV[1]=exp_ah_sVy_1;sde->exp_sV[2]=exp_ah_sVy_2;\end{verbatim}\end{screen}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$\exp\left(sV_1\right)\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}y_1\exp{\left(s\sqrt{y_2}+\rho\beta s^2/4\right)}\\\left(\rho\beta s/2+\sqrt{y_2}\right)^2\\y_3\end{array}\right)$‚æ‚è{\small \begin{screen}\begin{verbatim}int exp_ah_sVy_1(double s, const double y[], double dy[], 	         void *params){    struct AH_params *pparams;  pparams=params;  dy[0]=y[0]*exp(s*sqrt(y[1])+pparams->rho*pparams->beta*s*s/4.0);  dy[1]=(pparams->rho*pparams->beta*s/2.0+sqrt(y[1]))*        (pparams->rho*pparams->beta*s/2.0+sqrt(y[1]));  dy[2]=y[2];  return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$\exp\left(sV_2\right)\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}y_1\\\left(\frac{s\beta\sqrt{1-\rho^2}}{2}+\sqrt{y_2}\right)^2\\y_3\end{array}\right)$‚æ‚è{\small\begin{screen}\begin{verbatim}int exp_ah_sVy_2(double s, const double y[], double dy[], void *params){  struct AH_params *pparams;  pparames=params;  dy[0]=y[0];  dy[1]=(s*pparams->beta*sqrt(1-pparams->rho*pparams->rho)/2.0         +sqrt(y[1]))       *(s*pparams->beta*sqrt(1-pparams->rho*pparams->rho)/2.0         +sqrt(y[1]));  dy[2]=y[2];  return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{itemize}\item {\tt sde->dim\_y}\\{\tt alloc\_SDE\_WA\_SYTEM}‚É‚æ‚Á‚Ä©“®“I‚ÉƒZƒbƒg‚³‚ê‚é\item {\tt sde->dim\_BM}\\{\tt alloc\_SDE\_WA\_SYTEM}‚É‚æ‚Á‚Ä©“®“I‚ÉƒZƒbƒg‚³‚ê‚é\item {\tt sde->params}\\{\tt alloc\_SDE\_WA\_SYTEM}‚É‚æ‚Á‚Ä©“®“I‚ÉƒZƒbƒg‚³‚ê‚é\begin{itembox}[l]{example}\begin{verbatim}  ah_params.alpha=2.0;  ah_params.beta=0.1;  ah_params.mu=0.05;  ah_params.rho=0.0;  ah_params.theta=0.09;\end{verbatim}\end{itembox}\end{itemize}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.1.3 1-step calculator object‚Ìallocation/instantiation(3.5‚Ì5,6)}\\\begin{itembox}[l]{{\tt SDE\_WA\_SLTN}Œ^‚Ì—ÌˆæŠm•Û‚Ì‚½‚ß‚ÌŠÖ”}{\tt SDE\_WA\_SLTN *alloc\_SDE\_WA\_SLTN(enum ALG alg, int mth\_is, SDE\_WA\_SYSTEM *sde)};\end{itembox}{\tt enum ALG alg}‚Æ{\tt int mth\_is}‚Í, ƒ†[ƒU[‚ªw’è‚·‚éV‚½‚È’l. \\{\tt SDE\_WA\_SYSTEM *sde}‚ÍŠù‚É\’z‚µ‚Ä‚ ‚éSDE system object.\begin{itembox}[l]{{\bf NNƒAƒ‹ƒSƒŠƒYƒ€+Romberg}‚Ìê‡‚Ì1-step calculator object}{\tt enum ALG alg=N\_N;}\\{\tt int m\_moment=7;}\\{\tt SDE\_WA\_SLTN *sl;}\\{\tt sl=alloc\_SDE\_WA\_SLTN(alg, m\_moment, sde);}\end{itembox}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.1.4 1-step calculation(3.5‚Ì7,8)}\begin{itembox}[l]{$1$ƒXƒeƒbƒv‚ÌŒvZ‚ğs‚¤ŠÖ”}\begin{verbatim}next_SDE_WA(SDE_WA_SLTN *sl, doubl s, doubl y[], double dy[],               void *rv);\end{verbatim}\end{itembox}{\tt SDE\_WA\_SLTN sl} : 1-step calculator object‚Ö‚Ìƒ|ƒCƒ“ƒ^\\$1$ƒXƒeƒbƒv‚ÌŒvZ‚ÉV‚½‚É•K—v‚È‚à‚Ì:{\small\begin{itemize} \item {\tt s} : ŠÔ•\item ({\tt y[0]},\dots, {\tt y[}$N-1${\tt ]}): ‰Šú’lƒxƒNƒgƒ‹\item ({\tt dy[0]},\dots, {\tt dy[}$N-1${\tt ]}) : $1$-step calculation‚ÌŒ‹‰Ê‚ğ•Û‘¶‚·‚é‚½‚ß‚Ì—Ìˆæ\item {\tt rv} : 1 step—p‚Ìsample point‚Ö‚Ìƒ|ƒCƒ“ƒ^\end{itemize}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small \begin{itembox}[l]{NN alg. + Romberg}\begin{verbatim}    double dt=1.0/(double)n; /* equidistant */        /* x[0]: initial x[1]: destination (n partitions) */    double **x;     /* xR[0]:initial xR[1]:destination (n/2 partitions) */    double **xR;         double *sp; /* random numbers for 1 step*/    x=(double **)malloc(sizeof(double *)*2);    for (i=0; i<2; i++) x[i]=(double *)malloc(sizeof(double)*sde->dim_y);    xR=(double **)malloc(sizeof(double *)*2);    for (i=0; i<2; i++) xR[i]=(double *)malloc(sizeof(double)*sde->dim_y);        /* 2*d r.v.'s  for NN */    sp=(double *)malloc(sizeof(double)*sde->dim_BM*2); \end{verbatim}\end{itembox}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item $n$ partitions‚Å‚Ì1-step calc.\\{\small{\tt dt} : ŠÔ•\\({\tt x[0][0]}, {\tt x[0][1]}, {\tt x[0][2]}):‰Šú’lƒxƒOƒgƒ‹\\  ({\tt x[1][0]}, {\tt x[1][1]}, {\tt x[1][2]}) : 1-step calc.‚ÌŒ‹‰Ê‚ğ“ü‚ê‚é—Ìˆæ\\    ({\tt sp[0]},{\tt sp[1]},{\tt sp[2]},{\tt sp[3]})$=\left(\eta_1^1, \eta_1^2, \eta_2^1, \eta_2^2\right)$ : a sample point\begin{itembox}[l]{$n$•ªŠ„‚Å‚Ì1ƒXƒeƒbƒv‚ÌŒvZ}{\tt next\_SDE\_WA(sl, dt, x[0], x[1], sp);}\end{itembox}}\item $n/2$ partitions‚Å‚Ì1-step calc.(Romberg—p)\\{\small{\tt dt} : ŠÔ•\\({\tt xR[0][0]}, {\tt xR[0][1]}, {\tt xR[0][2]}) : ‰Šú’lƒxƒNƒgƒ‹\\  ({\tt xR[1][0]}, {\tt xR[1][1]}, {\tt xR[1][2]}) : 1-step calc.‚ÌŒ‹‰Ê‚ğ“ü‚ê‚é—Ìˆæ\\  ({\tt sp[0]},{\tt sp[1]},{\tt sp[2]},{\tt sp[3]})$=\left(\eta_1^1, \eta_1^2, \eta_2^1, \eta_2^2\right)$\begin{itembox}[l]{$n/2$•ªŠ„‚Å‚Ì1ƒXƒeƒbƒv‚ÌŒvZ}{\tt next\_SDE\_WA(sl, dt/2.0, xR[0], xR[1], sp);}\end{itembox}}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.1.5 $n$(or $n/2$)-step calculation(3.5‚Ì9)}\\1-step calc.‚ÌŒ‹‰Ê‚ÍŸ‚Ìstep‚Ì‰Šú’l‚Æ‚È‚é.  ˆÈ‰º‚Ì‚æ‚¤‚É‚µ‚Ämemory‚Ì–³‘Ê‚È‚­‚±‚Ìè‡‚ğs‚¤‚±‚Æ‚ª‚Å‚«‚é: \begin{screen}\begin{verbatim}double *tmp_pt;tmp_pt=x[0]; /*or  tmp_pt=xR[0] */x[0]=x[1]; /*or  xR[0]=xR[1] */x[1]=tmp_pt; /*or  xR[1]=tmp_pt */\end{verbatim}\end{screen}1-step calculation‚Ìè‡‚ğ$n$ (or $n/2$)ƒXƒeƒbƒv•ªŒJ‚è•Ô‚·. \\ÅŒã‚É{\tt x[0]}(or {\tt xR[0]})‚ªw‚µ‚Ä‚¢‚é—Ìˆæ‚É$n$(or $n/2$)-step calc.‚ÌŒ‹‰Ê‚ª“ü‚Á‚Ä‚¢‚é‚±‚Æ‚É‚È‚é. \end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.1.6 $M$ƒTƒ“ƒvƒ‹‚ÌŒvZ‚Ì•½‹Ï(3.5‚Ì10)}\\$n$-step calc.(‚Æ$n/2$ƒXƒeƒbƒv‚ÌŒvZ)‚ÌŒvZ‚Ì$M$ƒTƒ“ƒvƒ‹‚Ì˜a‚ğæ‚è, $M$‚ÅŠ„‚é. Rom. extrapolation ‚ğ—p‚¢‚½ê‡‚ÍŒW”‚É’ˆÓ.{\small\begin{screen}\begin{verbatim}double sum;double rom_weight1=4.0/3.0, rom_weight2=1.0/3.0;for (sum=0.0, i=0; i < M; i++){  /****  n-step and n/2-step calculations  ****/   sum+=rom_weight1*asian_heston_call_payoff(x[0][2], K)        -rom_weight2*asian_heston_call_payoff(xR[0][2], K);}printf("\n%.12e\n", sum/(double)M);\end{verbatim}\end{screen}\begin{itembox}[l]{$f$(Asian call)‚Ì’è‹`}\begin{verbatim}double asian_heston_call_payoff(double x, double K){  return (x - K > 0.0)? x - K: 0.0;}\end{verbatim}\end{itembox}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.1.7 —Ìˆæ‚Ì‰ğ•ú(3.5‚Ì11)}\\g—p‚µ‚È‚­‚È‚Á‚½1-step calculator object‚ÆSDE system object‚ğ‰ğ•ú‚·‚é. (æ‚É1-step calculator object‚ğ‰ğ•ú‚·‚é‚±‚Æ)\begin{screen}\begin{verbatim}free_SDE_WA_SLTN(sl);free_SDE_WA_SYSTEM(sde);\end{verbatim}\end{screen}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\textbf{4.2 Stochastic Area}\\Stochastic area‚Æ‚Í:\begin{equation*}A(t):=\frac{1}{2}\left(\int_0^tB^2(s){\mathrm d}B^1(s)-\int_0^tB^1(s){\mathrm d}B^2(s)\right)\end{equation*}where $\left(B^1, B^2\right)$ is a two-dimensional standard Brownian motion.\\‚±‚ê‚É‘Î‚·‚éSDE‚ÍˆÈ‰º‚Ì‚æ‚¤‚É‚È‚é:{\small \begin{equation}\label{SA_SDE}\begin{split}X^1(t,x)&=\int_0^t0{\mathrm d}s +\int_0^t \,{\mathrm d}B^1(s)+ \int_0^t 0{\mathrm d}B^2(s)\\X^2(t,x)&=\int_0^t0{\mathrm d}s + \int_0^t0{\mathrm d}B^1(s) + \int_0^t \,{\mathrm d}B^2(s)\\X^3(t,x)&=\int_0^t0{\mathrm d}s+\frac{1}{2}\int_0^tX^2(s){\mathrm d}B^1(s)-\frac{1}{2}\int_0^tX^1(s){\mathrm d}B^2(s).\end{split}\end{equation}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf \eqref{SA_SDE}‚Ì“Á’¥}\\\begin{itemize}\item $\tilde{V}_0=V_0$ i.e. Ito SDE $=$ Stratonovich SDE%\item $d=2$ (i.e. multi-dimensional) \& non-commutative \\%$\Rightarrow$ “í‰ª‹ß—ˆÈŠO‚Ìè–@‚Å‚Í¢“ï\item {\bf EVERY} $\exp\left(sV_i\right)$ has explicit form \\$\Rightarrow$ NV‚ğ—p‚¢‚éê‡‚ÍRunge--Kutta–@‚ğ—p‚¢‚¸‚ÉÏ‚Ş.\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\bf{4.2.1 {\tt SDE\_WA\_SYSTEM}Œ^‚Ì—ÌˆæŠm•Û(3.5‚Ì1,2)}\\\begin{itembox}[l]{{\tt SDE\_WA\_SYSTEM} data type object‚Ì—ÌˆæŠm•Û‚Ì‚½‚ß‚ÌŠÖ”}{\tt SDE\_WA\_SYSTEM *alloc\_SDE\_WA\_SYSTEM(int N, int d, void *params)}\end{itembox}‚±‚Ìƒ‚ƒfƒ‹‚É‚Íƒpƒ‰ƒ[ƒ^‚Í–³‚¢. ]‚Á‚Ä{\tt params=NULL}‚Æ‚·‚é.\begin{itembox}[l]{Stochastic Area‚ÌSDE system object ‚Ì—ÌˆæŠm•Û}{\tt SDE\_WA\_SYSTEM *sde;}\\{\tt sde=alloc\_SDE\_WA\_SYSTEM(3, 2, NULL);}\end{itembox}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.2.2 SDE system object ‚Ì instantiation(3.5‚Ì3,4)}\\\begin{itemize}\item {\small \begin{screen}{\tt sde->sde\_type=STR;}\end{screen}}\eqref{SA_SDE}Ito SDE‚Å‚àStratonovich SDE‚Å‚à“¯‚¶(‚±‚±‚Å‚ÍStratonovich SDE‚Æ‚µ‚½).\item {\tt sde->V}\\$V_0$, $V_1$, $V_2$‚É‘Î‰‚·‚é‚æ‚¤‚É{\tt sa\_V\_0}, {\tt sa\_V\_1}, {\tt sa\_V\_2},‚Æ‚¢‚¤ŠÖ”‚ğ’è‹`‚µ‚Ä‚¨‚«(ŸƒXƒ‰ƒCƒhˆÈ~), ‚»‚ê‚ç‚ğˆÈ‰º‚Ì‚æ‚¤‚É‘Î‰‚³‚¹‚é: {\small\begin{screen}\begin{verbatim}sde->V[0]=sa_V_0;sde->V[1]=sa_V_1;sde->V[2]=sa_V_2;\end{verbatim}\end{screen}}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{equation*}V_0\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}0\\0\\0\end{array}\right), \,V_1\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}1\\0\\\frac{1}{2}y_2\end{array}\right),\,V_2\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}0\\1\\-\frac{1}{2}y_1\end{array}\right)\end{equation*}‚æ‚è\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{screen}\begin{verbatim}int sa_V_0(const double y[], double dy[], void *params){  dy[0]=0.0;  dy[1]=0.0;  dy[2]=0.0;  return SDE_WA_SUCCESS;  }int sa_V_1(const double y[], double dy[], void *params){  dy[0]=1.0;  dy[1]=0.0;  dy[2]=0.5*y[1];  return SDE_WA_SUCCESS;}int sa_V_2(const double y[], double dy[], void *params){  dy[0]=0.0;  dy[1]=1.0;  dy[2]=-0.5*y[0];  return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt sde->drift\_corrector}\\$\rightarrow$ ‚±‚Ìƒ‚ƒfƒ‹‚Å‚ÍEM‚Å•K—v‚Æ‚È‚é(Stratonovich form‚Æ‚µ‚Ä‚¢‚é‚½‚½‚ß) \\SDE~\eqref{SA_SDE}‚Ì$V_1$, $V_2$•Î”÷•ª‚ğŠÖ”{\tt diff\_sa\_V\_1}, {\tt diff\_sa\_V\_2}‚Æ‚µ‚Ä’è‹`‚µ‚Ä‚¨‚­(ŸƒXƒ‰ƒCƒhˆÈ~).  ‚»‚ê‚ç‚ğ—p‚¢‚ÄˆÈ‰º‚Ì‚æ‚¤‚Éİ’è‚·‚é:\begin{screen}\begin{verbatim}sde->drift_corrector[0]=NULL;sde->drift_corrector[1]=diff_sa_V_1;sde->drift_corrector[2]=diff_sa_V_2;\end{verbatim}\end{screen}\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{equation*}\frac{\partial V_1}{\partial y}(y)=\left(\begin{array}{ccc}0 & 0 & 0\\0 & 0 & 0\\0 & 1/2 & 0\end{array}\right),\,\frac{\partial V_2}{\partial y}(y)=\left(\begin{array}{ccc}0 & 0 & 0\\0 & 0 & 0\\-1/2 & 0 & 0\end{array}\right).\end{equation*}‚Å‚ ‚é. ‚±‚±‚Å, $\frac{\partial V_i}{\partial y}(y)$‚Ì$(j,k)$—v‘f‚Í$\frac{\partial V_i^j}{\partial y_k}(y)$‚Å‚ ‚é.\\ã‚Ì2®‚É‘Î‰‚·‚éŠÖ”{\tt diff\_sa\_V\_1}, {\tt diff\_sa\_V\_2}‚ğˆÈ‰º‚Å’è‹`‚·‚é.\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{screen}\begin{verbatim}int diff_sa_V_1(const double y[], double *dVdy[], void *params){  dVdy[0][0]=0.0;  dVdy[0][1]=0.0;  dVdy[0][2]=0.0;    dVdy[1][0]=0.0;  dVdy[1][1]=0.0;  dVdy[1][2]=0.0;    dVdy[2][0]=0.0;  dVdy[2][1]=0.5;  dVdy[2][2]=0.0;    return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\small\begin{screen}\begin{verbatim}int diff_sa_V_2(const double y[], double *dVdy[], void *params){  dVdy[0][0]=0.0;  dVdy[0][1]=0.0;  dVdy[0][2]=0.0;    dVdy[1][0]=0.0;  dVdy[1][1]=0.0;  dVdy[1][2]=0.0;    dVdy[2][0]=-0.5;  dVdy[2][1]=0.0;  dVdy[2][2]=0.0;    return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt sde->exp\_sV}\\SDE~\eqref{SA_SDE}‚Ìê‡, ‚·‚×‚Ä‚Ì$\exp\left(sV_i\right)y$‚ªexplicit form‚ğ‚Â.  ‚»‚ê‚ç‚ğ{\tt exp\_sa\_sVy\_0}, {\tt exp\_sa\_sVy\_1}, {\tt exp\_sa\_sVy\_2}‚Æ‚µ‚Ä’è‹`‚·‚é.\begin{screen}\begin{verbatim}sde->exp_sV[0]=exp_sa_sVy_0;sde->exp_sV[1]=exp_sa_sVy_1;sde->exp_sV[2]=exp_sa_sVy_2;\end{verbatim}\end{screen}Runge--Kutta‚ğg—p‚µ‚½‚¢ê‡‚Í{\tt NULL}‚Æ‚·‚é.\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$\exp\left(sV_0\right)\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)= \left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)$‚æ‚è{\small\begin{screen}\begin{verbatim}int exp_sa_sVy_0(double s, const double y[], double dy[], 	         void *params){  dy[0]=y[0];  dy[1]=y[1];  dy[2]=y[2];    return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$\exp\left(sV_1\right)\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}y_1+s\\y_2\\y_3+\frac{1}{2}y_2s\end{array}\right)$‚æ‚è{\small\begin{screen}\begin{verbatim}int exp_sa_sVy_1(double s, const double y[], double dy[], 	         void *params){  dy[0]=y[0]+s;  dy[1]=y[1];  dy[2]=y[2]+0.5*y[1]*s;    return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}$\exp\left(sV_2\right)\left(\begin{array}{c}y_1\\y_2\\y_3\end{array}\right)=\left(\begin{array}{c}y_1\\y_2+s\\y_3-\frac{1}{2}y_1s\end{array}\right)$‚æ‚è{\small\begin{screen}\begin{verbatim}int exp_sa_sVy_2(double s, const double y[], double dy[], 	         void *params){  dy[0]=y[0];  dy[1]=y[1]+s;  dy[2]=y[2]-0.5*y[0]*s;    return SDE_WA_SUCCESS;}\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itemize}\item {\tt sde->dim\_y}\\—Ìˆæ‚ğŠm•Û‚µ‚½“_‚Å‚»‚Ì’†g({\tt alloc\_SDE\_WA\_SYTEM}‚Ìˆø”)‚à“ü‚é‚½‚ß, ƒ†[ƒU[‚Í‰ü‚ß‚Ä’l‚ğİ’è‚·‚é•K—v‚Í‚È‚¢. \item {\tt sde->dim\_BM}\\—Ìˆæ‚ğŠm•Û‚µ‚½“_‚Å‚»‚Ì’†g({\tt alloc\_SDE\_WA\_SYTEM}‚Ìˆø”)‚à“ü‚é‚½‚ß, ƒ†[ƒU[‚Í‰ü‚ß‚Ä’l‚ğİ’è‚·‚é•K—v‚Í‚È‚¢.\item {\tt sde->params}\\‚±‚Ìƒ‚ƒfƒ‹‚Å‚Íí‚É{\tt NULL} \end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.2.3 1-step calculator object‚Ìallocation/instantiation(3.5‚Ì5,6)}\begin{itembox}[l]{naive NV alg.‚Ìê‡‚Ì1-step calculator object}{\tt enum ALG alg=N\_V;}\\{\tt int m\_moment=5;}\\{\tt SDE\_WA\_SLTN *sl;}\\{\tt sl=alloc\_SDE\_WA\_SLTN(alg, m\_moment, sde);}\end{itembox}{\bf 4.2.4 1-step calculation(3.5‚Ì7,8)}\begin{itembox}[l]{$1$ƒXƒeƒbƒv‚ÌŒvZ‚ğs‚¤ŠÖ”}\begin{verbatim}next_SDE_WA(SDE_WA_SLTN *sl, doubl s, doubl y[], double dy[], void *rv);}\end{verbatim}\end{itembox}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}\begin{itembox}[l]{naive NV alg.}\begin{verbatim}    double dt=1.0/(double)n; /* equidistant */        /* x[0]: initial x[1]: destination (n partitions) */    double **x;     RV_NV sp; /* random numbers for 1 step*/    x=(double **)malloc(sizeof(double *)*2);    for (i=0; i<2; i++) x[i]=(double *)malloc(sizeof(double)                                              *sde->dim_y);        /* for Z^1,...,Z^d */    sp.rv_nv_n=(double *)malloc(sizeof(double)*sde->dim_BM);\end{verbatim}\end{itembox}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf NVƒAƒ‹ƒSƒŠƒYƒ€—p‚Ìsample point}\begin{enumerate}[(i)]\item {\tt sp.rv\_nv\_b=}{\tt H} or {\tt T}\\\item ({\tt sp.rv\_nv\_n[0]},{\tt sp.rv\_nv\_n[1]},\dots,{\tt sp.rv\_nv\_n[sde->dim\_BM-1]})\\$=\left(Z^1_k, \dots, Z^d_k\right)$, \quad where $Z_k\sim N_d(0,1)$.\end{enumerate}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf naive NV alg. ‚É‚æ‚é1-step calc.}\\Arguments:\\\quad{\tt dt} : time interval\\\quad({\tt x[0][0]}, {\tt x[0][1]}, {\tt x[0][2]}) : initial vector\\  \quad({\tt x[1][0]}, {\tt x[1][1]}, {\tt x[1][2]}) : memory for result\\  \quad({\tt sp.rv\_nv\_b},{\tt sp.rv\_nv\_n[0]},{\tt sp[1]})$=(\Lambda_k, Z^1_k, Z^2_k)$ : a sample point \begin{itembox}[l]{1-step calc. with $n$ partitions by naive NV alg.}{\tt next\_SDE\_WA(sl, dt, x[0], x[1], \&sp);}\end{itembox}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.2.5 $n$ƒXƒeƒbƒv‚ÌŒvZ(3.5‚Ì8)‚Æ$M$ƒTƒ“ƒvƒ‹‚ÌŒvZ(3.5‚Ì9)}\\{\small Asian Heston model‚ÌŒvZ‚Ì$n$•ªŠ„‚Ìê‡‚Æ‘S‚­“¯‚¶è‡. \begin{screen}\begin{verbatim}double sum;double *tmp_ptfor (sum=0.0, i=0; i< M; i++){   /** construction of Lambda, Z^1,..., Z^d for n steps **/   for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k<n; k++){   /** sp.rv_nv_b,sp.rv_nv_n[0],sp.rv_nv_n[1] get velues **/           next_SDE_WA(sl, dt, x[0], x[1], &sp);        tmp_pt=x[0];        x[0]=x[1];        x[1]=tmp_pt;	    }/* for k */    sum +=pf_f(x[0][2], K); }/* for i */printf("\n%.12e\n", sum/(double)M);\end{verbatim}\end{screen}}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\bf 4.2.6 —Ìˆæ‚Ì‰ğ•ú(3.5‚Ì11‚É‘Š“–)}\\‚·‚×‚Ä‚ÌŒvZ‚ªI‚í‚Á‚½ó‘Ô‚Å, {\tt SDE\_WA\_SLTN}, {\tt SDE\_WA\_SYSTEM}‚Ì—Ìˆæ‚ğ‰ğ•ú‚·‚é. (æ‚É{\tt sde}‚ğ‰ğ•ú‚·‚é‚±‚Æ)\begin{screen}\begin{verbatim}free_SDE_WA_SLTN(sl);free_SDE_WA_SYSTEM(sde);\end{verbatim}\end{screen}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\begin{slide}{\Large \textbf{V.¡Œã‚Ì‰ü—Ç$\cdot$”­“W}}\\\begin{itemize}\item error number‚ÌŠˆ—p\item $n$ƒXƒeƒbƒv‚ÌŒvZ—pŠÖ”‚Ìì¬\item Runge--Kutta‚ğŒo—R‚·‚éÛ‚ÌŒvZ‚Ì‚‘¬‰»\end{itemize}\end{slide}%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\end{document}
+%% $Author: mariko $
+%% $Date: 2011/11/25 01:36:42 $
+%% $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual/RCS/sde_wa_manual_presentation.tex,v $
+%% $Revision: 1.26 $
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper,landscape,leqno]{slides}
+%\documentclass[a4paper,leqno]{prosper}
+\usepackage{amsmath}
+\usepackage{amssymb}
+%\usepackage{graphicx}
+\usepackage{epsfig}
+\usepackage{enumerate}
+\usepackage{ulem}
+\usepackage{eufrak}
+\usepackage{latexsym}
+\usepackage{amscd}
+\usepackage{theorem}
+\usepackage{shadow}
+%\usepackage{pxfonts}
+\usepackage{ascmac}
+\usepackage{colortbl}
+
+\newcommand{\bhline}[1]{\noalign{\hrule height #1}}
+\newcommand{\bvline}[1]{\vrule width #1}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+\newtheorem{notation}{Notation}
+
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newtheorem{prop}{Proposition}
+%\newtheorem*{cor}{Corollary}
+
+%\theoremstyle{definition}
+\newtheorem{defn}{Definition}
+\newtheorem{exmp}{Example}
+
+
+%\theoremstyle{remark}
+%\newtheorem{note}{Note}
+\newtheorem{Ack}{Acknowledgment}
+\newtheorem{claim}{Claim}
+\DeclareMathOperator{\card}{card}
+\DeclareMathOperator{\grad}{grad}
+\DeclareMathOperator{\variance}{Var}
+\DeclareMathOperator{\expect}{E}
+\DeclareMathOperator{\image}{Im}
+\DeclareMathOperator{\hausdorff}
+ 		    {\mathbin{{\vdash\mspace{-11.0mu}\dashv}}}
+\DeclareMathOperator{\isom}
+		    {\mathrel{\bar{\sim}}}
+\def\ODp#1#2{#1^{({\rm ord}\,p),#2}}
+\def\NCUB#1#2{#1^{({\rm New}),#2}}
+\def\NV#1#2{#1^{({\rm NV}),#2}}
+\def\NN#1#2{#1^{({\rm NN}), #2}}
+\def\EMn#1#2{#1^{({\rm EM}),#2}}
+\def\RK#1{{\rm RK}^{[#1]}}
+\def\MC{{\rm MC}}
+\def\QMC{{\rm QMC}}
+\def\VAR{{\rm Var}}
+\def\PROB{{\rm Prob}}
+\def\ltree#1{\mathbf{#1}}
+\def\ODp#1#2{\mbox{$#1^{({\rm ord}\,p),#2}$}}
+%%%%%%%%%%%%%%%%%%% preamble end %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\title{ç¢ºç‡å¾®åˆ†æ–¹ç¨‹å¼ã®é«˜æ¬¡å¼±è¿‘ä¼¼(æ¥ å²¡è¿‘ä¼¼)ç”¨ãƒ—ãƒ­ã‚°ãƒ©ãƒ ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®
+å…¬é–‹ã¨ä½¿ç”¨æ³•ã®ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«}
+\author{æ±äº¬å¤§å­¦å¤§å­¦é™¢çµŒæ¸ˆå­¦ç ”ç©¶ç§‘\\ äºŒå®® çœŸç†å­}
+\date{å¹³æˆ23å¹´12æœˆ1æ—¥\\
+\vspace{2cm}
+{\small This research was partly supported by 
+Center for Advanced Research in Finance at Graduate School of Economics, 
+the University of Tokyo and 
+by the Grant-in-Aid for Young Scientists(B) of Japan Society for the 
+Promotion of Science, 23730297, 2011.}
+}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{Contents : }\\
+
+\begin{enumerate}[I]
+\item Introduction
+\item 3ç¨®é¡ã®è¿‘ä¼¼ã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ã®ç´¹ä»‹
+\item ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®æ¦‚è¦
+\item ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ« (Asian Heston model \& Stochastic Area)
+\item ä»Šå¾Œã®æ”¹è‰¯$\cdot$ç™ºå±•
+\end{enumerate}
+
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\large{\textbf{I. Introduction}}\\
+\textbf{1.1 ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ä½œæˆã®ç›®çš„}\\
+ç¢ºç‡å¾®åˆ†æ–¹ç¨‹å¼(SDE)ã®é«˜æ¬¡å¼±è¿‘ä¼¼æ‰‹æ³•(æ¥ å²¡è¿‘ä¼¼)ã®, ãƒ•ã‚¡ã‚¤ãƒŠãƒ³ã‚¹ã®å•é¡Œã«å¯¾ã™ã‚‹
+æœ‰ç”¨æ€§ã‚’ç¤ºã™ç ”ç©¶çµæœãŒæ—¢ã«ç™ºè¡¨ã•ã‚Œã¦ã„ã‚‹. å®Ÿå‹™å®¶ã‚„ç ”ç©¶è€…ã«ã¨ã£ã¦ã“ã®è¿‘ä¼¼æ‰‹æ³•ãŒã‚ˆã‚Š
+æ‰±ã„æ˜“ã„ã‚‚ã®ã¨ãªã‚‹ã‚ˆã†, æ¥ å²¡è¿‘ä¼¼ã®ãŸã‚ã®Cè¨€èªã«ã‚ˆã‚‹ãƒ—ãƒ­ã‚°ãƒ©ãƒ ãƒ©ã‚¤ãƒ–ãƒ©ãƒª(SDE\_WA)
+ã‚’ä½œæˆã—ãŸ. 
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{1.2. ç¢ºç‡å¾®åˆ†æ–¹ç¨‹å¼ã®å¼±è¿‘ä¼¼}\\
+$X(t,x):$ a diffusion proccess defined by
+\begin{equation}\label{eq:SDE}\begin{split}
+    X(t,x)&=x+\sum_{i=0}^{d}\int_{0}^{t}V_i\left(X(s,x)\right)\circ dB^i(s),\\
+    \text{where}&\quad V_i\in C^\infty_b(\mathbb{R}^N; \mathbb{R}^N),\\ 
+    &B^0(t)=t,\quad (B^1(t), \dots, B^d(t))\ \text{: $d$-dim. Std. BM,}\\ 
+    &\circ dB^i(s)\ \text{: Stratonovich integral.}
+  \end{split}
+\end{equation}
+å¼±è¿‘ä¼¼ã¨ã¯$\cdots$\\
+$E[f(X(T,x))](=:P_Tf(x))$ã®è¿‘ä¼¼. \\
+
+simulationã«ã‚ˆã‚‹è¿‘ä¼¼ :\\
+é€£ç¶šåŒºé–“$[0,T]$ã«å®šç¾©ã•ã‚ŒãŸ$X$ã‚’$n$å€‹ã®diffusion processesã§è¿‘ä¼¼ã™ã‚‹.
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf example : Asian option under the Heston model}\\
+{\small
+Heston model:
+{\small\begin{equation*}
+  \begin{split}
+    X_1(t, x) &= x_1+\int_0^t\mu X_1(s, x)\,ds
+    +\int_0^t X_1(s, x)\sqrt{X_2(s,x)}\,dB^1(s), \\
+    X_2(t, x) &= x_2+\int_0^t\alpha
+    \left(\theta - X_2(s, x)\right)\,ds +\int_0^t\beta
+    \sqrt{X_2(s, x)}\,\left(\rho dB^1(s)+\sqrt{1-\rho^2}dB^2(s)\right) \\
+    X_3(t,x) &= \int_0^tX_1(s,x)\,ds.
+  \end{split}
+\end{equation*}}
+$$\text{Payoff} = \max\left(\frac{X_3(T, x)}{T} - K, 0\right)$$
+}
+$$\text{Price}=E\left[\max\left(\frac{X_3(T,x)}{T}-K, 0\right)\right]$$\\
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{1.3 è¿‘ä¼¼ã®æ¬¡æ•°ã¨Romberg extrapolation}\\
+{\small
+\begin{itemize}
+\item {\bf å¼±è¿‘ä¼¼ã®æ¬¡æ•°}\\
+$X(T,x)$ã«å¯¾ã—ã‚ã‚‹ç¢ºç‡éç¨‹ã®æ—
+$\left\{X^\delta(\cdot,\cdot)\right\}_{\delta>0}$ãŒå­˜åœ¨ã—, ä»¥ä¸‹ã‚’æº€ãŸã™ã¨ã™ã‚‹:
+ã‚ã‚‹å®šæ•°$K$ã¨$\delta_0$ãŒå­˜åœ¨ã—, $\delta\in(0,\delta_0)$ã«å¯¾ã—
+\begin{equation*}
+\left|
+E[(f(X(T,x)))]-E[f(Y(T,x))]
+\right|
+\leq 
+K\delta^p
+\end{equation*}
+ãŒæˆã‚Šç«‹ã¤. ã“ã®ã¨ãã“ã®æ—ã‚’$X$ã«å¯¾ã™ã‚‹$p$æ¬¡ã®å¼±è¿‘ä¼¼ã¨å‘¼ã¶.
+\item {\bf Romberg extrapolation}\\
+$p$æ¬¡å¼±è¿‘ä¼¼$\{\ODp{X}{n}_{k/n}\}_{k=0,\dots,n}$
+ã«å¯¾ã—ä»¥ä¸‹ã‚’æº€ãŸã™å®šæ•°$K_f$ãŒå­˜åœ¨ã™ã‚‹ã¨ã™ã‚‹:
+\begin{equation*}
+  E\left[f\left(\ODp{X}{n}_{1}\right)\right]
+  -E\left[f\left(X(1,x)\right)\right]
+  = K_f\frac{1}{n^p} + O\left(\frac{1}{n^{p+1}}\right).
+\end{equation*}
+ã“ã®ã¨ã$(p+1)$æ¬¡ã®è¿‘ä¼¼ãŒä»¥ä¸‹ã®ã‚ˆã†ã«é”æˆã§ãã‚‹:
+\begin{equation}\label{eq:RE2}
+  \frac{2^{p}}{2^{p}-1}E\left[f\left(\ODp{X}{2n}_{1}\right)\right]-\frac{1
+  }{2^{p}-1}E\left[f\left(\ODp{X}{n}_{1}\right)\right].
+\end{equation}
+\end{itemize}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\Large \textbf{II. 3ç¨®é¡ã®è¿‘ä¼¼ã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ã®ç´¹ä»‹}}\\
+ä»¥ä¸‹$0=t_0< t_1<\cdots<t_n-1<t_n=T$ã¨ã—, $\Delta t_k=t_k-t_{k-1}$.\\
+{\bf 2.1 Euler--ä¸¸å±±æ³•($1$æ¬¡ã®å¼±è¿‘ä¼¼)}\\
+\begin{equation*}\begin{split}
+    \EMn{X}n_0 &= x, \\
+    \EMn{X}n_{t_k} &=\EMn{X}n_{t_{k-1}} +\Delta t_k\tilde{V}_0
+    \left(\EMn{X}n_{t_{k-1}}\right)+\sqrt{\Delta t_k}\sum_{i=1}^d
+    V_i\left(\EMn{X}n_{t_{k-1}}\right)Z^i_k
+\end{split}\end{equation*}
+where $\tilde{V}_0$: the conversion of $V_0$ to a drift in 
+an Ito SDE, and\\
+\hspace{2cm} $Z_1,\dots Z_n\sim_{i.i.d}N_d(0,1)$.\\
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{2.2 æ¥ å²¡è¿‘ä¼¼--NVã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ($2$æ¬¡ã®å¼±è¿‘ä¼¼)}
+\begin{small}
+\begin{equation*}\begin{split}
+& \NV{X}n_0:=x\\
+& \NV{X}n_{t_k}:=\\
+&\begin{cases}
+\exp\left(\frac{\Delta t_kV_0}{2}\right)
+\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)
+\exp\left(\sqrt{\Delta t_k}Z^2_kV_2\right)
+\cdots\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)
+\exp\left(\frac{\Delta t_kV_0}{2}\right)\NV{X}n_{t_{k-1}},\\
+\hspace{12cm}\text{if}\, \Lambda_k=+1\\
+\exp\left(\frac{\Delta t_kV_0}{2}\right)
+\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)
+\exp\left(\sqrt{\Delta t_k}Z^{d-1}_kV_{d-1}\right)
+\cdots\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)
+\exp\left(\frac{\Delta t_kV_0}{2}\right)\NV{X}n_{t_{k-1}},\\
+\hspace{12cm}\text{if}\, \Lambda_k=-1,
+\end{cases}
+\end{split}\end{equation*}
+\end{small}
+where $(\Lambda_k, Z_k)$'s are $n$-ind. r.v.'s s.t. 
+$\Lambda_k$ is a Bernoulli r.v.
+ind. of $Z_k\sim N_d(0,1)$ 
+\begin{equation*}\begin{array}{r}
+\text{\underline{{\bf $\exp\left(sV_i\right)y$ã®è¨ˆç®— : explicit form or numerical intecrator}}} \\
+\text{(ex. Runge--Kuttaæ³•)}
+\end{array}\end{equation*}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{2.3 æ¥ å²¡è¿‘ä¼¼--NNã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ($2$æ¬¡ã®å¼±è¿‘ä¼¼)}
+{\small 
+  \begin{equation*}\begin{split}
+    &\NN{X}n_0 := x, \\
+    &\NN{X}n_{t_k} :=
+    \exp\left(
+    \frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}S^i_{1,k}V_i
+    \right)
+    \exp\left(
+    \frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}{S^i_{2,k}}V_i
+    \right)\NN{X}n_{t_{k-1}}
+\end{split}\end{equation*}}
+where $\left(S^i_{j,k}\right)_{\substack{i\in\{1,\dots,d\}, j\in\{1,2\}\\
+    k\in\{1,\dots,n\}}}$ are constructed by 
+\begin{equation}
+  \begin{pmatrix}
+    S^i_{1,k} \\
+    S^i_{2,k}
+  \end{pmatrix}=
+  \begin{pmatrix}
+    1/2 & 1/\sqrt{2} \\
+    1/2 & -1/\sqrt{2}
+  \end{pmatrix}
+  \begin{pmatrix}
+    \eta^i_{1,k} \\
+    \eta^i_{2,k}
+  \end{pmatrix},\quad
+  \text{where $\eta^i_{j,k}\mathop{\sim}^{i.i.d.} N(0,1)$.}
+\end{equation}
+
+\underline{{\bf $\exp\left(W\right)y$ã®è¨ˆç®— : Runge--Kuttaæ³•}}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{2.4 Romberg extrapolationã‚’ç”¨ã„ã‚‹éš›ã®æ³¨æ„}
+\begin{itemize}
+\item{\bf  Romberg extraploationã®ä¿‚æ•°ï¼š}
+\begin{equation*}\begin{split}
+\text{EM} \Longrightarrow & \frac{2^{p}}{2^{p}-1}=2,\quad 
+\frac{1}{2^{p}-1}=1\\
+\text{NV or NN} \Longrightarrow & \frac{2^{p}}{2^{p}-1}=\frac{4}{3},\quad 
+\frac{1}{2^{p}-1}=\frac{1}{3}
+\end{split}\end{equation*}
+\item{\bf Runge--Kuttaæ³•ã®æ¬¡æ•°$m$}
+\begin{equation*}\begin{split}
+\text{naive NV or naive NN} & \Longrightarrow m=5\\
+\text{(NV or NN) + Romberg } & \Longrightarrow m=7
+\end{split}\end{equation*}
+è¨ˆç®—æ³•ï¼š$2\times$(å¼±è¿‘ä¼¼ã®æ¬¡æ•°)$+1=m$
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\Large \textbf{III. SDE\_WAã®æ¦‚è¦}}\\
+\textbf{SDE\_WAã®ä½¿ç”¨}\\
+{\small
+\begin{itembox}[l]{SDE system and 1-step calc.}
+\begin{verbatim}
+  enum ALG alg;
+  int m_moment;
+  SDE_WA_SYSTEM *sde;
+  SDE_WA_SLTN *sl;
+  double *em_sp;
+  RV_NV nv_sp;
+  double *nn_sp;
+
+  sde=alloc_SDE_WA_SYSTEM(3, 2, &params);
+  /****** instantiate SDE system obj. ********/
+
+  sl=alloc_SDE_WA_SLTN(alg, m_moment, sde);
+
+\end{verbatim}
+\end{itembox}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{itembox}[l]{SDE system and 1-step calc. (conti.)}
+\begin{verbatim}
+ switch (alg){
+ case E_M:
+    em_sp=(double *)malloc(sizeof(double)*sde->dim_BM); break;
+ case N_V:
+    nv_sp.rv_nv_n=(double *)malloc(sizeof(double)*sde->dim_BM); break;
+ case N_N:
+    nn_sp=(double *)malloc(sizeof(double)*2*sde->dim_BM); break;
+ }
+ switch (alg){
+ case E_M:
+     /** set normally distributed numbers to em_sp **/ 
+     next_SDE_WA(sl, dt, y, dy, em_sp); break;
+ case N_V:
+      /** set nv_sp.rv_nv_b= H or T **/
+      /** set normally distributed numbers to nv_sp.rv_nv_n **/
+      next_SDE_WA(sl, dt, y, dy, &nv_sp); break;
+ case N_N:
+       /** set normally distributed numbers to nn_sp **/
+       next_SDE_WA(sl, dt, y, dy, nn_sp); break;
+ }
+\end{verbatim}
+\end{itembox}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{3.1 SDE system}\\
+
+{\tt SDE\_WA\_SYSTEM} : SDEã«é–¢ã™ã‚‹æƒ…å ±ã‚’memberã«æŒã¤data type. 
+\begin{itemize}
+\item {\tt enum SDE\_type sde\_type} : ITO(=0) or STR(=1)
+\item {\tt V[}$i${\tt ]} $\Longleftrightarrow$ $V_i$ ,$i=0,1,\dots, d$ \\
+{\tt int V[}$i${\tt ](const double y[], double dy[], void *params);}
+{\small
+\begin{equation*}
+\left.\begin{array}{l}
+\left({\tt y[0]},\dots, {\tt y[}N-1{\tt ]}\right) :\text{åˆæœŸå€¤ãƒ™ã‚¯ãƒˆãƒ«},\\ 
+\left({\tt dy[0]},\dots, {\tt dy[}N-1{\tt ]}\right) : 
+\text{$V_i$(y)ã®çµæœã®ãŸã‚ã®é ˜åŸŸ},\\
+{\tt params} : \text{ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã¸ã®ãƒã‚¤ãƒ³ã‚¿}
+\end{array}
+\right\} \Longrightarrow 
+\left(
+\begin{array}{l}
+{\tt dy[0]}\\
+\vdots\\ 
+{\tt dy[N-1]}
+\end{array}
+\right)=V_i({\tt y})
+\end{equation*}}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt drift\_corrector[}$i${\tt ]} 
+$\Longleftrightarrow$ $\partial V_i(y)/\partial y$,
+$i=0,1,\dots, d$\\ 
+{\small
+{\tt  int drift\_corrector[}$i${\tt ](const double y[], 
+double *dVdy[], void *params);}
+\begin{equation*}
+\left.\begin{array}{l}
+\left({\tt y[0]},\dots, {\tt y[}N-1{\tt ]}\right) :\text{åˆæœŸå€¤ãƒ™ã‚¯ãƒˆãƒ«},\\ 
+{\tt dVdy[}j{\tt ][}k{\tt ]} : \text{$\frac{\partial V^j_i(y)}{\partial y_k}$
+ã®çµæœã®ãŸã‚ã®é ˜åŸŸ}\\
+{\tt params} : \text{ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã¸ã®ãƒã‚¤ãƒ³ã‚¿}
+\end{array}
+\right\}\Longrightarrow
+\begin{array}{l}
+{\tt dVdy[}j{\tt ][}k{\tt ]}=\frac{\partial V_i^{j+1}(y)}{\partial y_k}\\
+j,k=0,1,\dots, N-1
+\end{array}
+\end{equation*}}
+\item {\tt exp\_sV[}$i${\tt ]} $\Longleftrightarrow$ 
+$\exp{\left(sV_i\right)y}$, $i=0,1,\dots, d$\\
+{\small 
+{\tt int exp\_sV[}$i${\tt ](double s, const double y[], double exp\_sVy[], 
+void *params);}}
+\begin{multline*}
+\left.\begin{array}{l}
+{\tt s}: \text{æ™‚é–“å¹…}\\
+\left({\tt y[0]},\dots, {\tt y[}N-1{\tt ]}\right) :\text{åˆæœŸå€¤ãƒ™ã‚¯ãƒˆãƒ«},\\ 
+{\tt exp\_sVy[}j{\tt ]} : \text{$\exp\left(sV_i\right)y$ã®çµæœã®$j$æˆåˆ†ã®ãŸã‚ã®é ˜åŸŸ},\\
+{\tt params} : \text{ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã¸ã®ãƒã‚¤ãƒ³ã‚¿}
+\end{array}\right\}\\
+\Longrightarrow 
+\left({\tt exp\_sVy[0]},\dots,{\tt exp\_sVy[}N-1{\tt ]}\right)
+=\exp\left({\tt s}V_i\right)({\tt y})
+\end{multline*}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt dim\_y} $\Longleftrightarrow$ $N$ : ç©ºé–“æ¬¡å…ƒ
+\item {\tt dim\_BM} $\Longleftrightarrow$ $d$ : ãƒ–ãƒ©ã‚¦ãƒ³é‹å‹•ã®æ¬¡å…ƒ
+\item {\tt params} : ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã¸ã®ãƒãƒ³ã‚¿
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{3.2 One-step calculator}\\
+{\tt SDE\_WA\_SLTN} : 1-step calculatorã®ãŸã‚ã®é ˜åŸŸ
+\begin{itemize}
+\item {\tt enum ALG alg} : {\tt E\_M}, {\tt N\_V}, or 
+{\tt N\_N} 
+\item {\tt mth\_is} : $5$ or $7$ : Runge--Kuttaæ³•ã®æ¬¡æ•°\\
+{\bf remark:} Runge--Kuttaæ³•ã‚’ä½¿ç”¨ã—ãªã„å ´åˆ(EM, NV)ã§ã‚‚
+$5$ã¾ãŸã¯$7$ã®ã©ã¡ã‚‰ã‹ã‚’å¿…ãšè¨­å®šã™ã‚‹.  
+\item {\tt sde}: {\tt SDE\_WA\_SYSTEM}data type objectã¸ã®ãƒã‚¤ãƒ³ã‚¿\\
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{3.3 1ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—}\\
+
+é–¢æ•°{\tt next\_SDE\_WA}ã«ä»¥ä¸‹ã®å¼•æ•°ã‚’ä¸ãˆã‚‹ã¨1ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—ãŒè¡Œã‚ã‚Œã‚‹.
+{\small
+\begin{itemize}
+\item{\tt SDE\_WA\_SLTN *sl} 
+\item{\tt double dt} /* time interval */
+\item{\tt double y[]} /* initial values */
+\item{\tt double dy[]} /* result of 1-step calculation */
+\item{\tt void *rv}  /* sample point */
+\end{itemize}
+}
+{\bf remark:}{\tt rv}ã¯ã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ã«ã‚ˆã£ã¦å‹ãŒç•°ãªã‚‹.
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 3.3.1 ã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ã¨{\tt rv}ã®å‹}
+{\small
+\begin{center}
+\begin{tabular}{|l!{\bvline{2pt}}l|l|}
+\hline
+{\tt alg.} & data type of {\tt rv} & correspondence($i=0,\dots, d-1$) \\
+\bhline{2pt}
+{\tt E\_M} & {\tt double *} & {\tt rv[$i$]}$=Z^{i+1}_k$\\
+\hline
+{\tt N\_V} & {\tt RV\_NV *} & {\tt rv.rv\_nv\_b}$=\Lambda_k$\\
+ & & {\tt rv.rv\_nv\_n[$i$]}$=Z^{i+1}_k$\\
+\hline
+{\tt N\_N} & {\tt double *} & {\tt rv[$i$]}$=\eta^{i+1}_{1,k}$\\
+ & & {\tt rv[$d+i$]}$=\eta^{i+1}_{2,k}$\\
+\hline
+\end{tabular}
+\end{center}
+{\tt RV\_NV} data type is defined as :
+\begin{screen}
+\begin{verbatim}
+ enum Bernoulli_rv {T=0, H=1}; 
+ typedef struct {
+   enum Bernoulli_rv rv_nv_b;
+   double *rv_nv_n;
+ } RV_NV;
+\end{verbatim}
+\end{screen}
+}
+%{\small
+%\begin{itemize}
+%\item EMã®å ´åˆ\\
+%{\tt rv}ã¯é…åˆ—$Z^1,\dots, Z^d$ã¸ã®ãƒã‚¤ãƒ³ã‚¿.
+%\item NVã®å ´åˆ\\
+%{\tt RV\_NV}å‹ãŒä»¥ä¸‹ã§å®šç¾©ã•ã‚Œã¦ã„ã‚‹. 
+%{\small
+%\begin{screen}
+%\begin{verbatim}
+% enum Bernoulli_rv {T=0, H=1}; 
+% typedef struct {
+%   enum Bernoulli_rv rv_nv_b;
+%   double *rv_nv_n;
+% } RV_NV;
+%\end{verbatim}
+%\end{screen}
+%}
+%1ã¤ç›®ã®memberã«$\Lambda$, 2ã¤ç›®ã®
+%memberã«$Z^1,\dots, Z^d$ã®é…åˆ—ã¸ã®ãƒã‚¤ãƒ³ã‚¿å…¥ã£ã¦ã„ã‚‹.\\
+%{\tt rv}ã¯{\tt RV\_NV}å‹ã¸ã®ãƒã‚¤ãƒ³ã‚¿.
+%\item NNã®å ´åˆ\\
+%{\tt rv}ã¯é…åˆ—$\eta^1_{1,k},\eta^2_{1,k},\dots, \eta^d_{1,k}, 
+%\eta^1_{2,k}, \eta^2_{2,k}, \dots, \eta^d_{2,k}$ã¸ã®ãƒã‚¤ãƒ³ã‚¿.
+%\end{itemize}
+%}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{3.4 ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®è§£æ”¾}\\
+è§£æ”¾ã™ã¹ãã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯{\tt SDE\_WA\_SYSTEM}å‹ã®é ˜åŸŸã¨{\tt SDE\_WA\_SLTN}
+å‹ã®é ˜åŸŸ. \\
+{\tt SDE\_WA\_SLTN} data typeã®é ˜åŸŸã¯SDE systemã®memberã‚’
+ç”¨ã„ã¦è§£æ”¾ã•ã‚Œã‚‹ãŸã‚, è§£æ”¾ã™ã‚‹éš›ã«ã‚‚1-step calculator object
+ã®é ˜åŸŸã®è§£æ”¾ã‚’å…ˆã«è¡Œã†å¿…è¦ãŒã‚ã‚‹.
+\begin{itembox}[l]{é ˜åŸŸã®è§£æ”¾ã®ãŸã‚ã®é–¢æ•°(é †åºã«æ³¨æ„!!)}
+{\tt free\_SDE\_WA\_SLTN(SDE\_WA\_SLTN *sltn);}\\
+{\tt free\_SDE\_WA\_SLTN(SDE\_WA\_SYSTEM *sde);}
+\end{itembox}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{3.5 ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’ç”¨ã„ãŸãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®å¤§ã¾ã‹ãªæµã‚Œ}\\
+{\small
+\begin{enumerate}
+\item SDE systemã®data type {\tt SDE\_WA\_SYSTEM}ã¸ã®
+ãƒã‚¤ãƒ³ã‚¿({\tt sde}ã¨ã™ã‚‹)ã‚’å®£è¨€ã™ã‚‹
+\item {\tt sde}ã®æŒ‡ã™é ˜åŸŸ({\tt SDE\_WA\_SYSTEM} data type)ã‚’ç¢ºä¿ã™ã‚‹
+\item {\tt SDE\_WA\_SYSTEM} data type objectã®memberã«å‰²ã‚Šã‚ã¦ã‚‹é–¢æ•°ã‚’å®šç¾©ã™ã‚‹
+\item {\tt sde}ã‚’ä¸Šã®é–¢æ•°ã‚’ç”¨ã„ã¦instantiateã™ã‚‹
+\item 1-step calculatorã®data type {\tt SDE\_WA\_SLTN}
+ã¸ã®ãƒã‚¤ãƒ³ã‚¿({\tt sl}ã¨ã™ã‚‹)ã‚’å®£è¨€ã™ã‚‹
+\item {\tt sl}ã®æŒ‡ã™é ˜åŸŸ({\tt SDE\_WA\_SLTN}data type)ã‚’ç¢ºä¿ã™ã‚‹
+\item 1-step calculationã®æ™‚é–“å¹…, åˆæœŸå€¤ã®é…åˆ—, è¨ˆç®—çµæœã‚’ä¿å­˜ã™ã‚‹é…åˆ—, 
+1stepåˆ†ã®sample pointã®é…åˆ—ç­‰ã‚’æ±ºã‚ã‚‹
+\item 1-step calculationã‚’è¡Œã†
+\item 7,8ã‚’$n$stepåˆ†ç¹°ã‚Šè¿”ã™(ã‚µãƒ³ãƒ—ãƒ«$1$ã¤åˆ†ã®è¨ˆç®—)
+\item 9ã‚’$M$å›ç¹°ã‚Šè¿”ã—($M$:ã‚µãƒ³ãƒ—ãƒ«æ•°), å¹³å‡ã‚’å–ã‚‹
+\item {\tt sl}ã¨{\tt sde}ã‚’freeã™ã‚‹
+\end{enumerate}}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\Large \textbf{IV. ä½¿ç”¨ä¾‹}}\\
+\textbf{4.1 Asian-Heston model (Ito SDE)}\\
+{\small 
+\begin{equation}\label{AH_SDE}
+  \begin{split}
+    X^1(t, x) =& x^1+\int_0^t\mu X^1(s, x)\,{\mathrm d}s
+    +\int_0^t X^1(s, x)\sqrt{X^2(s,x)}\,{\mathrm d}B^1(s), \\
+    X^2(t, x) =& x^2+\int_0^t\alpha
+    \left(\theta - X^2(s, x)\right)\,{\mathrm d}s
+    +\int_0^t\beta
+    \sqrt{X^2(s, x)}\rho\,{\mathrm d}B^1(s)\\
+    &\quad\quad\quad\quad+\int_0^t\beta
+    \sqrt{X^2(s,x)(1-\rho^2)}\,{\mathrm d}B^2(s)\\
+    X^3(t,x) =& 0 + \int_0^tX_1(s,x)\,{\mathrm d}s + \int_0^t 0\,{\mathrm d}B^1(s)
+    +\int_0^t 0 \,{\mathrm d}B^2(s)
+  \end{split}
+\end{equation}
+where \\
+\begin{tabular}{l}
+$x = (x_1, x_2,0) \in(\mathbb{R}_{>0})^3$,\\
+$(B^1(t), B^2(t))$: a two-dimensional standard BM (i.e. $d=2$),\\
+$-1\leq\rho\leq 1$, and $\alpha$, $\theta$, $\mu>0$ param.'s s.t. $2\alpha\theta-\beta^2>0$
+\end{tabular}}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf Asian Heston modelã®ç‰¹å¾´}\\
+\begin{itemize}
+\item $\tilde{V}_0\neq V_0$ i.e. Ito SDE $\neq$ Stratonovich SDE\\
+\item $d=2$ (i.e. multi-dimensional) \& non-commutative \\
+$\Rightarrow$ æ¥ å²¡è¿‘ä¼¼ä»¥å¤–ã®æ‰‹æ³•ã§ã¯å›°é›£
+\item $\exp\left(sV_0\right)$ does {\bf NOT} have explicit form \\
+$\Rightarrow$ NVã‚’ç”¨ã„ã‚‹å ´åˆã¯Runge--KuttaãŒé©ç”¨ã•ã‚Œã‚‹
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\bf{4.1.1 {\tt SDE\_WA\_SYSTEM}å‹ã®é ˜åŸŸç¢ºä¿(3.5ã®1,2)}\\
+\begin{itembox}[l]{{\tt SDE\_WA\_SYSTEM} data type objectã®é ˜åŸŸç¢ºä¿ã®ãŸã‚ã®é–¢æ•°}
+{\tt SDE\_WA\_SYSTEM *alloc\_SDE\_WA\_SYSTEM(int N, int d, void *params)}
+\end{itembox}
+
+ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã®çµ„($\alpha$, $\beta$, $\mu$, $\rho$, $\theta$)ã®å‹ã‚’å®šç¾©ã™ã‚‹. 
+{\small 
+\begin{screen}
+\begin{verbatim}
+struct AH_params{
+  double alpha;
+  double beta;
+  double mu;
+  double rho;
+  double theta;
+};
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itembox}[l]{Asianãƒ¼Heston modelã®SDE system objectã®é ˜åŸŸç¢ºä¿}
+{\tt struct AH\_params ah\_params; }\\
+{\tt SDE\_WA\_SYSTEM *sde;}\\
+{\tt sde=alloc\_SDE\_WA\_SYSTEM(3, 2, \&ah\_params);}
+\end{itembox}
+
+SDE system objectã¯ä»¥ä¸‹ã®membersã‚’æŒã¤(ã“ã®æ™‚ç‚¹ã§ã¯ç©ºã®ã‚‚ã®ã‚‚ã‚ã‚‹)
+{\small
+\begin{itemize}
+\item {\tt enum SDE\_type sde\_type;}
+\item {\tt int (**V)(const double y[], double dy[], void *params);}
+\item {\tt int (**drift\_corrector)(const double y[], double *dVdy[], 
+void *params);}
+\item {\tt int (**exp\_sV)(double s, const double y[], double exp\_sVy[], 
+void *params);}
+\item {\tt int dim\_y;}
+\item {\tt int dim\_BM;}
+\item {\tt void *params;}
+\end{itemize}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide} 
+{\bf 4.1.2 SDE system object ã® instantiation(3.5ã®3,4)}\\
+\begin{itemize}
+\item {\small \begin{screen}
+{\tt sde->sde\_type=ITO;}
+\end{screen}}
+\eqref{AH_SDE}ã¯Itoå‹ã®SDEã§ã‚ã‚‹. (Stratonovichå‹ã§å®šç¾©ã™ã‚‹
+å ´åˆã«ã¯{\tt ITO}ã‚’{\tt STR}ã«ã™ã‚‹.) 
+\item {\tt sde->V}\\
+$\tilde{V}_0$, $V_1$, $V_2$ã«å¯¾å¿œã™ã‚‹ã‚ˆã†ã«
+{\tt ah\_V\_0}, {\tt ah\_V\_1}, {\tt ah\_V\_2}ã¨ã„ã†é–¢æ•°ã‚’å®šç¾©ã—ã¦ãŠã
+(æ¬¡ã‚¹ãƒ©ã‚¤ãƒ‰ä»¥é™), ãã‚Œã‚‰ã‚’ä»¥ä¸‹ã®ã‚ˆã†ã«å¯¾å¿œã•ã›ã‚‹: 
+{\small
+\begin{screen}
+\begin{verbatim}
+sde->V[0]=ah_V_0;
+sde->V[1]=ah_V_1;
+sde->V[2]=ah_V_2;
+\end{verbatim}
+\end{screen}
+}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$\tilde{V}_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+\mu y_1\\
+\alpha\left(\theta-y_2\right)\\
+y_1
+\end{array}
+\right)$ ã‚ˆã‚Š
+{\small 
+\begin{screen}
+\begin{verbatim}
+int ah_V_0(const double y[], double dy[], void *params){
+  
+  struct AH_params *pparams;
+  pparams=params;
+
+  dy[0]=pparams->mu*y[0];
+  dy[1]=pparams->alpha*(pparams->theta-y[1]);
+  dy[2]=y[0];
+
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$V_1\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+y_1\sqrt{y_2}\\
+\beta\sqrt{y_2}\rho\\
+0
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small 
+\begin{screen}
+\begin{verbatim}
+int ah_V_1(const double y[], double dy[], void *params){
+  
+  struct AH_params pparams;
+  pparams=params;
+
+  dy[0]=y[0]*sqrt(y[1]);
+  dy[1]=(pparams->rho)*(pparams->beta)*sqrt(y[1]);
+  dy[2]=0.0;
+
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$V_2\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+\beta\sqrt{y_2(1-\rho^2)}\\
+0
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small
+\begin{screen}
+\begin{verbatim}
+int ah_V_2(const double y[], double dy[], void *params){
+  
+  struct AH_params parameters;
+  parameters=*((struct AH_params *) params);
+
+  dy[0]=0.0;
+  dy[1]=(pparams->beta)*sqrt((1.0-(pparams->rho)*(pparams->rho))*y[1]);
+  dy[2]=0.0;
+
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt sde->drift\_corrector}\\
+$\rightarrow$ ã“ã®ãƒ¢ãƒ‡ãƒ«ã§ã¯NV or NNã§å¿…è¦ã¨ãªã‚‹ : \\
+\quad $\cdot$ $\exp(sV_0)y$ã®explicit formãŒãªã„ (å¾Œè¿°) \\
+\quad $\cdot$ Ito SDE \\
+
+Ito SDEã‚’Stratonovich SDEã«å¤‰æ›ã™ã‚‹éš›ã«ç”¨ã„ã‚‰ã‚Œã‚‹, $V_1$, $V_2$
+ã®åå¾®åˆ†ã‚’é–¢æ•°{\tt diff\_ah\_V\_1}, {\tt diff\_ah\_V\_2}ã¨ã—ã¦
+å®šç¾©ã—ã¦ãŠã(æ¬¡ã‚¹ãƒ©ã‚¤ãƒ‰ä»¥é™).  
+ã„ã‹ãªã‚‹SDEã«ãŠã„ã¦ã‚‚$V_0$ã®åå¾®åˆ†ãŒç”¨ã„ã‚‰ã‚Œã‚‹ã“ã¨ã¯ãªã„ãŒ, 
+é ˜åŸŸã¨ã—ã¦ã¯ç¢ºä¿ã—ã¦ã‚ã‚‹ãŸã‚, {\tt NULL}ã¨ã™ã‚‹. 
+\begin{screen}
+\begin{verbatim}
+sde->drift_corrector[0]=NULL;
+sde->drift_corrector[1]=diff_ah_V_1;
+sde->drift_corrector[2]=diff_ah_V_2;
+\end{verbatim}
+\end{screen}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{equation*}
+\frac{\partial V_1}{\partial y}(y)=\left(
+\begin{array}{ccc}
+\sqrt{y_2} & \frac{y_1}{2\sqrt{y_2}} & 0\\
+0 & \frac{\beta\rho}{2\sqrt{y_2}} & 0\\
+0 & 0 & 0
+\end{array}
+\right),\\
+\frac{\partial V_2}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & \frac{\beta\sqrt{1-\rho^2}}{2\sqrt{y_2}} & 0\\
+0 & 0 & 0
+\end{array}
+\right)
+\end{equation*}
+ã§ã‚ã‚‹. ã“ã“ã§, $\frac{\partial V_i}{\partial y}(y)$ã®$(j,k)$è¦ç´ ã¯
+$\frac{\partial V_i^j}{\partial y_k}(y)$ã§ã‚ã‚‹.\\
+
+ä¸Šã®2å¼ã«å¯¾å¿œã™ã‚‹é–¢æ•°{\tt diff\_ah\_V\_1}, {\tt diff\_ah\_V\_2}ã‚’ä»¥ä¸‹ã§å®šç¾©ã™ã‚‹. 
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{screen}
+\begin{verbatim}
+ int diff_ah_V_1(const double y[], double *dVdy[], void *params){
+   struct AH_params *pparams;
+   pparams=params;
+
+   dVdy[0][0]=sqrt(y[1]);
+   dVdy[0][1]=(y[0]/sqrt(y[1]))/2.0;
+   dVdy[0][2]=0.0;
+
+   dVdy[1][0]=0.0;
+   dVdy[1][1]=pparams->rho*pparams->beta/(sqrt(y[1])*2.0);
+   dVdy[1][2]=0.0;
+
+   dVdy[2][0]=0.0;
+   dVdy[2][1]=0.0;
+   dVdy[2][2]=0.0;
+   return SDE_WA_SUCCESS;
+ }
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{screen}
+\begin{verbatim}
+ int diff_ah_V_2(const double y[], double *dVdy[], void *params){
+   struct AH_params *pparams;
+   pparamets=params;
+ 
+   dVdy[0][0]=0.0;
+   dVdy[0][1]=0.0;
+   dVdy[0][2]=0.0;
+  
+   dVdy[1][0]=0.0;
+   dVdy[1][1]=pparams->beta*sqrt(1-pparams->rho*pparams->rho)
+     /(sqrt(y[1])*2.0);
+   dVdy[1][2]=0.0;
+
+   dVdy[2][0]=0.0;
+   dVdy[2][0]=0.0;
+   dVdy[2][0]=0.0;
+   return SDE_WA_SUCCESS;
+ }
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt sde->exp\_sV}\\
+: NVã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ã§ä½¿ç”¨ã•ã‚Œå¾—ã‚‹explicit formã®é–¢æ•°ãƒã‚¤ãƒ³ã‚¿ã®é…åˆ—ã¸ã®ãƒã‚¤ãƒ³ã‚¿
+{\small 
+\begin{enumerate}
+\item 
+$i=1,2$ ã«ã¤ã„ã¦:
+\begin{enumerate}[(i)]
+\item explicit formsã‚’æ±‚ã‚ã‚‹.
+\end{enumerate}
+$\Rightarrow$ 
+ã“ã®ãƒ¢ãƒ‡ãƒ«ã§ã¯$\exp\left(sV_1\right)y$ã¨$\exp\left(sV_2\right)y$ã¯
+explicit formsã‚’æŒã¤ \\
+$\Rightarrow$
+{\tt exp\_ah\_sVy\_1}ã¨{\tt exp\_ah\_sVy\_2}ã‚’å¯¾å¿œã™ã‚‹ã‚ˆã†å®šç¾©ã™ã‚‹.
+\item 
+drift term (i.e. $i=0$)ã«ã¤ã„ã¦: 
+\begin{enumerate}[(i)]
+\item Ito--Stratonovich conversionã‚’æ‰‹å‹•ã§è¡Œã†.
+\item $\exp\left(sV_0\right)y$ã®explicit formã®å­˜åœ¨ã‚’ãƒã‚§ãƒƒã‚¯ã™ã‚‹.
+\end{enumerate}
+$\Rightarrow$ ã“ã®ãƒ¢ãƒ‡ãƒ«ã®å ´åˆ$\exp\left(sV_0\right)y$ã®explicit formã¯ãªã„. \\
+$\Rightarrow$ {\tt exp\_sV[0]=NULL}ã¨ã™ã‚‹. 
+\end{enumerate}
+}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+NVã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ã‚’ç”¨ã„ã‚‹å ´åˆã¯ä»¥ä¸‹ã®æ§˜ã«ã—ã¦ä»¥ä¸Šã®é–¢æ•°ã‚’ç”¨ã„ã‚‹:
+\begin{screen}
+\begin{verbatim}
+sde->exp_sV[0]=NULL;
+sde->exp_sV[1]=exp_ah_sVy_1;
+sde->exp_sV[2]=exp_ah_sVy_2;
+\end{verbatim}
+\end{screen}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$\exp\left(sV_1\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\exp{\left(s\sqrt{y_2}+\rho\beta s^2/4\right)}\\
+\left(\rho\beta s/2+\sqrt{y_2}\right)^2\\
+y_3
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small 
+\begin{screen}
+\begin{verbatim}
+int exp_ah_sVy_1(double s, const double y[], double dy[], 
+	         void *params){
+  
+  struct AH_params *pparams;
+  pparams=params;
+
+  dy[0]=y[0]*exp(s*sqrt(y[1])+pparams->rho*pparams->beta*s*s/4.0);
+  dy[1]=(pparams->rho*pparams->beta*s/2.0+sqrt(y[1]))*
+        (pparams->rho*pparams->beta*s/2.0+sqrt(y[1]));
+  dy[2]=y[2];
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$\exp\left(sV_2\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\\
+\left(\frac{s\beta\sqrt{1-\rho^2}}{2}+\sqrt{y_2}\right)^2\\
+y_3
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small
+\begin{screen}
+\begin{verbatim}
+int exp_ah_sVy_2(double s, const double y[], double dy[], void *params){
+  struct AH_params *pparams;
+  pparames=params;
+
+  dy[0]=y[0];
+  dy[1]=(s*pparams->beta*sqrt(1-pparams->rho*pparams->rho)/2.0
+         +sqrt(y[1]))
+       *(s*pparams->beta*sqrt(1-pparams->rho*pparams->rho)/2.0
+         +sqrt(y[1]));
+  dy[2]=y[2];
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{itemize}
+\item {\tt sde->dim\_y}\\
+{\tt alloc\_SDE\_WA\_SYTEM}ã«ã‚ˆã£ã¦è‡ªå‹•çš„ã«ã‚»ãƒƒãƒˆã•ã‚Œã‚‹
+\item {\tt sde->dim\_BM}\\
+{\tt alloc\_SDE\_WA\_SYTEM}ã«ã‚ˆã£ã¦è‡ªå‹•çš„ã«ã‚»ãƒƒãƒˆã•ã‚Œã‚‹
+\item {\tt sde->params}\\
+{\tt alloc\_SDE\_WA\_SYTEM}ã«ã‚ˆã£ã¦è‡ªå‹•çš„ã«ã‚»ãƒƒãƒˆã•ã‚Œã‚‹
+\begin{itembox}[l]{example}
+\begin{verbatim}
+  ah_params.alpha=2.0;
+  ah_params.beta=0.1;
+  ah_params.mu=0.05;
+  ah_params.rho=0.0;
+  ah_params.theta=0.09;
+\end{verbatim}
+\end{itembox}
+\end{itemize}}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.1.3 1-step calculator objectã®allocation/instantiation(3.5ã®5,6)}\\
+\begin{itembox}[l]{{\tt SDE\_WA\_SLTN}å‹ã®é ˜åŸŸç¢ºä¿ã®ãŸã‚ã®é–¢æ•°}
+{\tt SDE\_WA\_SLTN *alloc\_SDE\_WA\_SLTN
+(enum ALG alg, int mth\_is, SDE\_WA\_SYSTEM *sde)};
+\end{itembox}
+{\tt enum ALG alg}ã¨{\tt int mth\_is}ã¯, ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒæŒ‡å®šã™ã‚‹æ–°ãŸãªå€¤. \\
+{\tt SDE\_WA\_SYSTEM *sde}ã¯æ—¢ã«æ§‹ç¯‰ã—ã¦ã‚ã‚‹SDE system object.
+\begin{itembox}[l]{{\bf NNã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ +Romberg}ã®å ´åˆã®1-step calculator object}
+{\tt enum ALG alg=N\_N;}\\
+{\tt int m\_moment=7;}\\
+{\tt SDE\_WA\_SLTN *sl;}\\
+{\tt sl=alloc\_SDE\_WA\_SLTN(alg, m\_moment, sde);}
+\end{itembox}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.1.4 1-step calculation(3.5ã®7,8)}
+\begin{itembox}[l]{$1$ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—ã‚’è¡Œã†é–¢æ•°}
+\begin{verbatim}
+next_SDE_WA(SDE_WA_SLTN *sl, doubl s, doubl y[], double dy[], 
+              void *rv);
+\end{verbatim}
+\end{itembox}
+{\tt SDE\_WA\_SLTN sl} : 1-step calculator objectã¸ã®ãƒã‚¤ãƒ³ã‚¿\\
+
+$1$ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—ã«æ–°ãŸã«å¿…è¦ãªã‚‚ã®:
+{\small
+\begin{itemize} 
+\item {\tt s} : æ™‚é–“å¹…
+\item ({\tt y[0]},\dots, {\tt y[}$N-1${\tt ]}): åˆæœŸå€¤ãƒ™ã‚¯ãƒˆãƒ«
+\item ({\tt dy[0]},\dots, {\tt dy[}$N-1${\tt ]}) : $1$-step calculation
+ã®çµæœã‚’ä¿å­˜ã™ã‚‹ãŸã‚ã®é ˜åŸŸ
+\item {\tt rv} : 1 stepç”¨ã®sample pointã¸ã®ãƒã‚¤ãƒ³ã‚¿
+\end{itemize}}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small 
+\begin{itembox}[l]{NN alg. + Romberg}
+\begin{verbatim}
+    double dt=1.0/(double)n; /* equidistant */
+    
+    /* x[0]: initial x[1]: destination (n partitions) */
+    double **x; 
+
+    /* xR[0]:initial xR[1]:destination (n/2 partitions) */
+    double **xR; 
+    
+    double *sp; /* random numbers for 1 step*/
+
+    x=(double **)malloc(sizeof(double *)*2);
+    for (i=0; i<2; i++) x[i]=(double *)malloc(sizeof(double)*sde->dim_y);
+    xR=(double **)malloc(sizeof(double *)*2);
+    for (i=0; i<2; i++) xR[i]=(double *)malloc(sizeof(double)*sde->dim_y);
+    
+    /* 2*d r.v.'s  for NN */
+    sp=(double *)malloc(sizeof(double)*sde->dim_BM*2); 
+\end{verbatim}
+\end{itembox}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item $n$ partitionsã§ã®1-step calc.\\
+{\small
+{\tt dt} : æ™‚é–“å¹…\\
+({\tt x[0][0]}, {\tt x[0][1]}, {\tt x[0][2]}):åˆæœŸå€¤ãƒ™ã‚°ãƒˆãƒ«\\  
+({\tt x[1][0]}, {\tt x[1][1]}, {\tt x[1][2]}) : 1-step calc.ã®çµæœã‚’å…¥ã‚Œã‚‹é ˜åŸŸ\\    
+({\tt sp[0]},{\tt sp[1]},{\tt sp[2]},{\tt sp[3]})
+$=\left(\eta_1^1, \eta_1^2, \eta_2^1, \eta_2^2\right)$ : a sample point
+\begin{itembox}[l]{$n$åˆ†å‰²ã§ã®1ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—}
+{\tt next\_SDE\_WA(sl, dt, x[0], x[1], sp);}
+\end{itembox}
+}
+\item $n/2$ partitionsã§ã®1-step calc.(Rombergç”¨)\\
+{\small
+{\tt dt} : æ™‚é–“å¹…\\
+({\tt xR[0][0]}, {\tt xR[0][1]}, {\tt xR[0][2]}) : åˆæœŸå€¤ãƒ™ã‚¯ãƒˆãƒ«\\  
+({\tt xR[1][0]}, {\tt xR[1][1]}, {\tt xR[1][2]}) : 1-step calc.ã®çµæœã‚’å…¥ã‚Œã‚‹é ˜åŸŸ\\  
+({\tt sp[0]},{\tt sp[1]},{\tt sp[2]},{\tt sp[3]})
+$=\left(\eta_1^1, \eta_1^2, \eta_2^1, \eta_2^2\right)$
+\begin{itembox}[l]{$n/2$åˆ†å‰²ã§ã®1ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—}
+{\tt next\_SDE\_WA(sl, dt/2.0, xR[0], xR[1], sp);}
+\end{itembox}
+}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.1.5 $n$(or $n/2$)-step calculation(3.5ã®9)}\\
+1-step calc.ã®çµæœã¯æ¬¡ã®stepã®åˆæœŸå€¤ã¨ãªã‚‹.  ä»¥ä¸‹ã®ã‚ˆã†ã«ã—ã¦
+memoryã®ç„¡é§„ãªãã“ã®æ‰‹é †ã‚’è¡Œã†ã“ã¨ãŒã§ãã‚‹: 
+\begin{screen}
+\begin{verbatim}
+double *tmp_pt;
+tmp_pt=x[0]; /*or  tmp_pt=xR[0] */
+x[0]=x[1]; /*or  xR[0]=xR[1] */
+x[1]=tmp_pt; /*or  xR[1]=tmp_pt */
+\end{verbatim}
+\end{screen}
+1-step calculationã®æ‰‹é †ã‚’$n$ (or $n/2$)ã‚¹ãƒ†ãƒƒãƒ—åˆ†
+ç¹°ã‚Šè¿”ã™. \\
+
+æœ€å¾Œã«{\tt x[0]}(or {\tt xR[0]})ãŒæŒ‡ã—ã¦ã„ã‚‹
+é ˜åŸŸã«$n$(or $n/2$)-step calc.ã®çµæœãŒå…¥ã£ã¦ã„ã‚‹ã“ã¨ã«ãªã‚‹. 
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.1.6 $M$ã‚µãƒ³ãƒ—ãƒ«ã®è¨ˆç®—ã®å¹³å‡(3.5ã®10)}\\
+$n$-step calc.(ã¨$n/2$ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—)ã®è¨ˆç®—ã®$M$ã‚µãƒ³ãƒ—ãƒ«ã®å’Œã‚’å–ã‚Š, 
+$M$ã§å‰²ã‚‹. Rom. extrapolation ã‚’ç”¨ã„ãŸå ´åˆã¯ä¿‚æ•°ã«æ³¨æ„.
+{\small
+\begin{screen}
+\begin{verbatim}
+double sum;
+double rom_weight1=4.0/3.0, rom_weight2=1.0/3.0;
+for (sum=0.0, i=0; i < M; i++){
+  /****  n-step and n/2-step calculations  ****/
+   sum+=rom_weight1*asian_heston_call_payoff(x[0][2], K)
+        -rom_weight2*asian_heston_call_payoff(xR[0][2], K);
+}
+printf("\n%.12e\n", sum/(double)M);
+\end{verbatim}
+\end{screen}
+\begin{itembox}[l]{$f$(Asian call)ã®å®šç¾©}
+\begin{verbatim}
+double asian_heston_call_payoff(double x, double K){
+  return (x - K > 0.0)? x - K: 0.0;
+}
+\end{verbatim}
+\end{itembox}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.1.7 é ˜åŸŸã®è§£æ”¾(3.5ã®11)}\\
+ä½¿ç”¨ã—ãªããªã£ãŸ1-step calculator objectã¨SDE system object
+ã‚’è§£æ”¾ã™ã‚‹. (å…ˆã«1-step calculator objectã‚’è§£æ”¾ã™ã‚‹ã“ã¨)
+\begin{screen}
+\begin{verbatim}
+free_SDE_WA_SLTN(sl);
+free_SDE_WA_SYSTEM(sde);
+\end{verbatim}
+\end{screen}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\textbf{4.2 Stochastic Area}\\
+Stochastic areaã¨ã¯:
+\begin{equation*}
+A(t):=\frac{1}{2}\left(\int_0^tB^2(s){\mathrm d}B^1(s)
+-\int_0^tB^1(s){\mathrm d}B^2(s)\right)
+\end{equation*}
+where $\left(B^1, B^2\right)$ is a two-dimensional standard Brownian motion.\\
+ã“ã‚Œã«å¯¾ã™ã‚‹SDEã¯ä»¥ä¸‹ã®ã‚ˆã†ã«ãªã‚‹:
+{\small 
+\begin{equation}\label{SA_SDE}\begin{split}
+X^1(t,x)&=\int_0^t0{\mathrm d}s +\int_0^t \,{\mathrm d}B^1(s)
++ \int_0^t 0{\mathrm d}B^2(s)\\
+X^2(t,x)&=\int_0^t0{\mathrm d}s + \int_0^t0{\mathrm d}B^1(s) 
++ \int_0^t \,{\mathrm d}B^2(s)\\
+X^3(t,x)&=\int_0^t0{\mathrm d}s+\frac{1}{2}\int_0^tX^2(s){\mathrm d}B^1(s)
+-\frac{1}{2}\int_0^tX^1(s){\mathrm d}B^2(s).
+\end{split}\end{equation}}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf \eqref{SA_SDE}ã®ç‰¹å¾´}\\
+\begin{itemize}
+\item $\tilde{V}_0=V_0$ i.e. Ito SDE $=$ Stratonovich SDE
+%\item $d=2$ (i.e. multi-dimensional) \& non-commutative \\
+%$\Rightarrow$ æ¥ å²¡è¿‘ä¼¼ä»¥å¤–ã®æ‰‹æ³•ã§ã¯å›°é›£
+\item {\bf EVERY} $\exp\left(sV_i\right)$ has explicit form \\
+$\Rightarrow$ NVã‚’ç”¨ã„ã‚‹å ´åˆã¯Runge--Kuttaæ³•ã‚’ç”¨ã„ãšã«æ¸ˆã‚€.
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\bf{4.2.1 {\tt SDE\_WA\_SYSTEM}å‹ã®é ˜åŸŸç¢ºä¿(3.5ã®1,2)}\\
+\begin{itembox}[l]{{\tt SDE\_WA\_SYSTEM} data type objectã®é ˜åŸŸç¢ºä¿ã®ãŸã‚ã®é–¢æ•°}
+{\tt SDE\_WA\_SYSTEM *alloc\_SDE\_WA\_SYSTEM(int N, int d, void *params)}
+\end{itembox}
+ã“ã®ãƒ¢ãƒ‡ãƒ«ã«ã¯ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã¯ç„¡ã„. å¾“ã£ã¦{\tt params=NULL}ã¨ã™ã‚‹.
+\begin{itembox}[l]{Stochastic Areaã®SDE system object ã®é ˜åŸŸç¢ºä¿}
+{\tt SDE\_WA\_SYSTEM *sde;}\\
+{\tt sde=alloc\_SDE\_WA\_SYSTEM(3, 2, NULL);}
+\end{itembox}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.2.2 SDE system object ã® instantiation(3.5ã®3,4)}\\
+\begin{itemize}
+\item {\small \begin{screen}
+{\tt sde->sde\_type=STR;}
+\end{screen}}
+\eqref{SA_SDE}Ito SDEã§ã‚‚Stratonovich SDEã§ã‚‚åŒã˜(ã“ã“ã§ã¯Stratonovich SDE
+ã¨ã—ãŸ).
+\item {\tt sde->V}\\
+$V_0$, $V_1$, $V_2$ã«å¯¾å¿œã™ã‚‹ã‚ˆã†ã«
+{\tt sa\_V\_0}, {\tt sa\_V\_1}, {\tt sa\_V\_2},ã¨ã„ã†é–¢æ•°ã‚’å®šç¾©ã—ã¦ãŠã
+(æ¬¡ã‚¹ãƒ©ã‚¤ãƒ‰ä»¥é™), ãã‚Œã‚‰ã‚’ä»¥ä¸‹ã®ã‚ˆã†ã«å¯¾å¿œã•ã›ã‚‹: 
+{\small
+\begin{screen}
+\begin{verbatim}
+sde->V[0]=sa_V_0;
+sde->V[1]=sa_V_1;
+sde->V[2]=sa_V_2;
+\end{verbatim}
+\end{screen}
+}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{equation*}
+V_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+0\\
+0
+\end{array}
+\right), \,
+V_1\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+1\\
+0\\
+\frac{1}{2}y_2
+\end{array}
+\right),\,
+V_2\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+1\\
+-\frac{1}{2}y_1
+\end{array}
+\right)
+\end{equation*}
+ã‚ˆã‚Š
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{screen}
+\begin{verbatim}
+int sa_V_0(const double y[], double dy[], void *params){
+  dy[0]=0.0;
+  dy[1]=0.0;
+  dy[2]=0.0;
+  return SDE_WA_SUCCESS;  
+}
+int sa_V_1(const double y[], double dy[], void *params){
+  dy[0]=1.0;
+  dy[1]=0.0;
+  dy[2]=0.5*y[1];
+  return SDE_WA_SUCCESS;
+}
+int sa_V_2(const double y[], double dy[], void *params){
+  dy[0]=0.0;
+  dy[1]=1.0;
+  dy[2]=-0.5*y[0];
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt sde->drift\_corrector}\\
+$\rightarrow$ ã“ã®ãƒ¢ãƒ‡ãƒ«ã§ã¯EMã§å¿…è¦ã¨ãªã‚‹(Stratonovich formã¨ã—ã¦ã„ã‚‹ãŸãŸã‚) \\
+
+SDE~\eqref{SA_SDE}ã®$V_1$, $V_2$åå¾®åˆ†ã‚’é–¢æ•°{\tt diff\_sa\_V\_1}, 
+{\tt diff\_sa\_V\_2}ã¨ã—ã¦å®šç¾©ã—ã¦ãŠã(æ¬¡ã‚¹ãƒ©ã‚¤ãƒ‰ä»¥é™).  ãã‚Œã‚‰ã‚’ç”¨ã„ã¦
+ä»¥ä¸‹ã®ã‚ˆã†ã«è¨­å®šã™ã‚‹:
+\begin{screen}
+\begin{verbatim}
+sde->drift_corrector[0]=NULL;
+sde->drift_corrector[1]=diff_sa_V_1;
+sde->drift_corrector[2]=diff_sa_V_2;
+\end{verbatim}
+\end{screen}
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{equation*}
+\frac{\partial V_1}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & 0 & 0\\
+0 & 1/2 & 0
+\end{array}
+\right),\,
+\frac{\partial V_2}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & 0 & 0\\
+-1/2 & 0 & 0
+\end{array}
+\right).
+\end{equation*}
+ã§ã‚ã‚‹. ã“ã“ã§, $\frac{\partial V_i}{\partial y}(y)$ã®$(j,k)$è¦ç´ ã¯
+$\frac{\partial V_i^j}{\partial y_k}(y)$ã§ã‚ã‚‹.\\
+
+ä¸Šã®2å¼ã«å¯¾å¿œã™ã‚‹é–¢æ•°{\tt diff\_sa\_V\_1}, {\tt diff\_sa\_V\_2}ã‚’ä»¥ä¸‹ã§å®šç¾©ã™ã‚‹.
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{screen}
+\begin{verbatim}
+int diff_sa_V_1(const double y[], double *dVdy[], void *params){
+  dVdy[0][0]=0.0;
+  dVdy[0][1]=0.0;
+  dVdy[0][2]=0.0;
+  
+  dVdy[1][0]=0.0;
+  dVdy[1][1]=0.0;
+  dVdy[1][2]=0.0;
+  
+  dVdy[2][0]=0.0;
+  dVdy[2][1]=0.5;
+  dVdy[2][2]=0.0;
+  
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\small
+\begin{screen}
+\begin{verbatim}
+int diff_sa_V_2(const double y[], double *dVdy[], void *params){
+  dVdy[0][0]=0.0;
+  dVdy[0][1]=0.0;
+  dVdy[0][2]=0.0;
+  
+  dVdy[1][0]=0.0;
+  dVdy[1][1]=0.0;
+  dVdy[1][2]=0.0;
+  
+  dVdy[2][0]=-0.5;
+  dVdy[2][1]=0.0;
+  dVdy[2][2]=0.0;
+  
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt sde->exp\_sV}\\
+SDE~\eqref{SA_SDE}ã®å ´åˆ, ã™ã¹ã¦ã®$\exp\left(sV_i\right)y$ãŒexplicit formã‚’æŒã¤.  
+ãã‚Œã‚‰ã‚’{\tt exp\_sa\_sVy\_0}, {\tt exp\_sa\_sVy\_1}, 
+{\tt exp\_sa\_sVy\_2}ã¨ã—ã¦å®šç¾©ã™ã‚‹.
+\begin{screen}
+\begin{verbatim}
+sde->exp_sV[0]=exp_sa_sVy_0;
+sde->exp_sV[1]=exp_sa_sVy_1;
+sde->exp_sV[2]=exp_sa_sVy_2;
+\end{verbatim}
+\end{screen}
+Runge--Kuttaã‚’ä½¿ç”¨ã—ãŸã„å ´åˆã¯{\tt NULL}ã¨ã™ã‚‹.
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$\exp\left(sV_0\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+ \left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small
+\begin{screen}
+\begin{verbatim}
+int exp_sa_sVy_0(double s, const double y[], double dy[], 
+	         void *params){
+  dy[0]=y[0];
+  dy[1]=y[1];
+  dy[2]=y[2];
+  
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$\exp\left(sV_1\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1+s\\
+y_2\\
+y_3+\frac{1}{2}y_2s
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small
+\begin{screen}
+\begin{verbatim}
+int exp_sa_sVy_1(double s, const double y[], double dy[], 
+	         void *params){
+  dy[0]=y[0]+s;
+  dy[1]=y[1];
+  dy[2]=y[2]+0.5*y[1]*s;
+  
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+$\exp\left(sV_2\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\\
+y_2+s\\
+y_3-\frac{1}{2}y_1s
+\end{array}
+\right)$ã‚ˆã‚Š
+{\small
+\begin{screen}
+\begin{verbatim}
+int exp_sa_sVy_2(double s, const double y[], double dy[], 
+	         void *params){
+  dy[0]=y[0];
+  dy[1]=y[1]+s;
+  dy[2]=y[2]-0.5*y[0]*s;
+  
+  return SDE_WA_SUCCESS;
+}
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itemize}
+\item {\tt sde->dim\_y}\\
+é ˜åŸŸã‚’ç¢ºä¿ã—ãŸæ™‚ç‚¹ã§ãã®ä¸­èº«
+({\tt alloc\_SDE\_WA\_SYTEM}ã®å¼•æ•°)ã‚‚å…¥ã‚‹ãŸã‚, ãƒ¦ãƒ¼ã‚¶ãƒ¼ã¯æ”¹ã‚ã¦
+å€¤ã‚’è¨­å®šã™ã‚‹å¿…è¦ã¯ãªã„. 
+\item {\tt sde->dim\_BM}\\
+é ˜åŸŸã‚’ç¢ºä¿ã—ãŸæ™‚ç‚¹ã§ãã®ä¸­èº«
+({\tt alloc\_SDE\_WA\_SYTEM}ã®å¼•æ•°)ã‚‚å…¥ã‚‹ãŸã‚, ãƒ¦ãƒ¼ã‚¶ãƒ¼ã¯æ”¹ã‚ã¦
+å€¤ã‚’è¨­å®šã™ã‚‹å¿…è¦ã¯ãªã„.
+\item {\tt sde->params}\\
+ã“ã®ãƒ¢ãƒ‡ãƒ«ã§ã¯å¸¸ã«{\tt NULL} 
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.2.3 1-step calculator objectã®allocation/instantiation(3.5ã®5,6)}
+\begin{itembox}[l]{naive NV alg.ã®å ´åˆã®1-step calculator object}
+{\tt enum ALG alg=N\_V;}\\
+{\tt int m\_moment=5;}\\
+{\tt SDE\_WA\_SLTN *sl;}\\
+{\tt sl=alloc\_SDE\_WA\_SLTN(alg, m\_moment, sde);}
+\end{itembox}
+{\bf 4.2.4 1-step calculation(3.5ã®7,8)}
+\begin{itembox}[l]{$1$ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—ã‚’è¡Œã†é–¢æ•°}
+\begin{verbatim}
+next_SDE_WA(SDE_WA_SLTN *sl, doubl s, doubl y[], double dy[], void *rv);}
+\end{verbatim}
+\end{itembox}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+\begin{itembox}[l]{naive NV alg.}
+\begin{verbatim}
+    double dt=1.0/(double)n; /* equidistant */
+    
+    /* x[0]: initial x[1]: destination (n partitions) */
+    double **x; 
+
+    RV_NV sp; /* random numbers for 1 step*/
+
+    x=(double **)malloc(sizeof(double *)*2);
+    for (i=0; i<2; i++) x[i]=(double *)malloc(sizeof(double)
+                                              *sde->dim_y);
+    
+    /* for Z^1,...,Z^d */
+    sp.rv_nv_n=(double *)malloc(sizeof(double)*sde->dim_BM);
+\end{verbatim}
+\end{itembox}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf NVã‚¢ãƒ«ã‚´ãƒªã‚ºãƒ ç”¨ã®sample point}
+\begin{enumerate}[(i)]
+\item {\tt sp.rv\_nv\_b=}{\tt H} or {\tt T}\\
+\item ({\tt sp.rv\_nv\_n[0]},{\tt sp.rv\_nv\_n[1]},\dots,
+{\tt sp.rv\_nv\_n[sde->dim\_BM-1]})\\
+$=\left(Z^1_k, \dots, Z^d_k\right)$, \quad where $Z_k\sim N_d(0,1)$.
+\end{enumerate}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf naive NV alg. ã«ã‚ˆã‚‹1-step calc.}\\
+Arguments:\\
+\quad{\tt dt} : time interval\\
+\quad({\tt x[0][0]}, {\tt x[0][1]}, {\tt x[0][2]}) : initial vector\\  
+\quad({\tt x[1][0]}, {\tt x[1][1]}, {\tt x[1][2]}) : memory for result\\  
+\quad({\tt sp.rv\_nv\_b},{\tt sp.rv\_nv\_n[0]},{\tt sp[1]})$=(\Lambda_k, Z^1_k, Z^2_k)$ : a sample point 
+\begin{itembox}[l]{1-step calc. with $n$ partitions by naive NV alg.}
+{\tt next\_SDE\_WA(sl, dt, x[0], x[1], \&sp);}
+\end{itembox}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.2.5 $n$ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—(3.5ã®8)ã¨$M$ã‚µãƒ³ãƒ—ãƒ«ã®è¨ˆç®—(3.5ã®9)}\\
+{\small Asian Heston modelã®è¨ˆç®—ã®$n$åˆ†å‰²ã®å ´åˆã¨å…¨ãåŒã˜æ‰‹é †. 
+\begin{screen}
+\begin{verbatim}
+double sum;
+double *tmp_pt
+for (sum=0.0, i=0; i< M; i++){
+   /** construction of Lambda, Z^1,..., Z^d for n steps **/
+
+   for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k<n; k++){
+   /** sp.rv_nv_b,sp.rv_nv_n[0],sp.rv_nv_n[1] get velues **/
+   
+        next_SDE_WA(sl, dt, x[0], x[1], &sp);
+        tmp_pt=x[0];
+        x[0]=x[1];
+        x[1]=tmp_pt;
+	
+    }/* for k */
+    sum +=pf_f(x[0][2], K);
+ }/* for i */
+printf("\n%.12e\n", sum/(double)M);
+\end{verbatim}
+\end{screen}
+}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\bf 4.2.6 é ˜åŸŸã®è§£æ”¾(3.5ã®11ã«ç›¸å½“)}\\
+ã™ã¹ã¦ã®è¨ˆç®—ãŒçµ‚ã‚ã£ãŸçŠ¶æ…‹ã§, {\tt SDE\_WA\_SLTN}, {\tt SDE\_WA\_SYSTEM}
+ã®é ˜åŸŸã‚’è§£æ”¾ã™ã‚‹. (å…ˆã«{\tt sde}ã‚’è§£æ”¾ã™ã‚‹ã“ã¨)
+\begin{screen}
+\begin{verbatim}
+free_SDE_WA_SLTN(sl);
+free_SDE_WA_SYSTEM(sde);
+\end{verbatim}
+\end{screen}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{slide}
+{\Large \textbf{V.ä»Šå¾Œã®æ”¹è‰¯$\cdot$ç™ºå±•}}\\
+\begin{itemize}
+\item error numberã®æ´»ç”¨
+\item $n$ã‚¹ãƒ†ãƒƒãƒ—ã®è¨ˆç®—ç”¨é–¢æ•°ã®ä½œæˆ
+\item Runge--Kuttaã‚’çµŒç”±ã™ã‚‹éš›ã®è¨ˆç®—ã®é«˜é€ŸåŒ–
+\end{itemize}
+\end{slide}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}
