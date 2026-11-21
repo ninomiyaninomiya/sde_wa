@@ -68,7 +68,11 @@ enum Bernoulli_rv {
 
 /*
  * User-supplied functions.  Each returns 0 on success; any other value
- * aborts the current step and is reported as SDE_WA_EVF.
+ * aborts the current step and is reported as SDE_WA_EVF.  In particular a
+ * vector field should return non-zero when y lies outside the domain where
+ * it is defined (e.g. a negative variance), rather than returning a NaN or
+ * silently truncating: weak approximation schemes need not keep Y inside
+ * the domain of the SDE.
  *
  *   SDE_WA_VF        dy = V_i(y)                        (y, dy: dim_y)
  *   SDE_WA_JACOBIAN  dVdy[j][k] = d V_i^j / d y^k        (dim_y x dim_y)
@@ -129,7 +133,20 @@ typedef struct sde_wa_sltn {
   } sample_pt;
   double *rk_step_interv;     /* Runge--Kutta stages for NV or NN */
   double *nn_sample_pt_interv;
+  int dim_y;                  /* dimensions fixed at allocation */
+  int dim_BM;
+  int fp_check;               /* see set_SDE_WA_fp_check() */
 } SDE_WA_SLTN;
+
+/*
+ * Checks for NaN and infinity (see set_SDE_WA_fp_check()).  The checks rely
+ * on isfinite() and therefore do not work under -ffast-math.
+ */
+enum SDE_WA_fp_check {
+  SDE_WA_FP_CHECK_NONE = 0,   /* no checks */
+  SDE_WA_FP_CHECK_STEP = 1,   /* inputs and result of each step (default) */
+  SDE_WA_FP_CHECK_ALL  = 2    /* also every evaluation of a user function */
+};
 
 /* Returns NULL if N < 1, d < 1, or memory is exhausted. */
 SDE_WA_SYSTEM *alloc_SDE_WA_SYSTEM(int N, int d, void *params);
@@ -144,21 +161,36 @@ void free_SDE_WA_SYSTEM(SDE_WA_SYSTEM *sys);
 SDE_WA_SLTN *alloc_SDE_WA_SLTN(enum ALG alg, int mth_is, SDE_WA_SYSTEM *sde);
 void free_SDE_WA_SLTN(SDE_WA_SLTN *sltn);
 
+/* Selects the NaN/infinity checks; returns SDE_WA_EINVAL for a bad level. */
+int set_SDE_WA_fp_check(SDE_WA_SLTN *sltn, int level);
+
 /* destv := Stratonovich drift at initv, computed from the Ito drift V[0]. */
 int Ito_to_Strt_drift(SDE_WA_SLTN *X, const double initv[], double destv[]);
 
 /*
- * One step of size s from y to dy (y and dy may not overlap).
+ * One step of size s >= 0 from y to dy (y and dy may be the same array).
  *
  * rv points to the random input of the step:
  *   Euler_Maruyama     double[dim_BM]    i.i.d. N(0,1)
  *   Ninomiya_Victoir   RV_NV             fair coin and dim_BM i.i.d. N(0,1)
  *   Ninomiya_Ninomiya  double[2*dim_BM]  i.i.d. N(0,1)
  *                      {eta^1_1, ..., eta^d_1, eta^1_2, ..., eta^d_2}
+ * The type of *rv cannot be checked; the typed variants below are safer.
  *
- * Returns SDE_WA_SUCCESS or an error code.
+ * Returns SDE_WA_SUCCESS or an error code; dy is left unchanged on error.
+ * One SDE_WA_SLTN must not be used by several threads at the same time.
  */
-int next_SDE_WA(SDE_WA_SLTN *X, double s, double y[], double dy[], void *rv);
+int next_SDE_WA(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                const void *rv);
+
+/* Typed variants: return SDE_WA_EINVAL if X was allocated for another
+   algorithm. */
+int next_SDE_WA_EM(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                   const double z[]);
+int next_SDE_WA_NV(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                   const RV_NV *rv);
+int next_SDE_WA_NN(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                   const double eta[]);
 
 #ifdef __cplusplus
 }

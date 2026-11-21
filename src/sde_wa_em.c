@@ -22,6 +22,7 @@
 
 #include "sde_wa.h"
 #include "sde_wa_em.h"
+#include "sde_wa_internal.h"
 
 /*
  * X->destv := Ito drift at X->initv, computed from the Stratonovich drift:
@@ -30,18 +31,14 @@
 int Strt_to_Ito_drift(SDE_WA_SLTN *X){
   int i, j, k;
   double sum_tmp;
-  SDE_WA_SYSTEM *sde = X->sde;
 
-  if (sde->V[0](X->initv, X->destv, sde->params)) return SDE_WA_EVF;
-  for (i=1; i<=sde->dim_BM; i++){
-    if (sde->drift_corrector[i] == NULL) return SDE_WA_EINVAL;
-    if (sde->V[i](X->initv, X->drift_step_interv, sde->params))
-      return SDE_WA_EVF;
-    if (sde->drift_corrector[i](X->initv, X->drift_corrector_matrix,
-                                sde->params)) return SDE_WA_EVF;
-    for (j=0; j<sde->dim_y; j++){
+  SDE_WA_TRY(sde_wa_eval_V(X, 0, X->initv, X->destv));
+  for (i=1; i<=X->dim_BM; i++){
+    SDE_WA_TRY(sde_wa_eval_V(X, i, X->initv, X->drift_step_interv));
+    SDE_WA_TRY(sde_wa_eval_J(X, i, X->initv));
+    for (j=0; j<X->dim_y; j++){
       sum_tmp = 0.0;
-      for (k=0; k<sde->dim_y; k++)
+      for (k=0; k<X->dim_y; k++)
         sum_tmp += X->drift_step_interv[k]*X->drift_corrector_matrix[j][k];
       X->destv[j] += 0.5*sum_tmp;
     } /* for (j) */
@@ -50,23 +47,21 @@ int Strt_to_Ito_drift(SDE_WA_SLTN *X){
 }
 
 int sde_wa_em(SDE_WA_SLTN *X, double s){
-  int i, j, status;
+  int i, j;
   double sq_s = sqrt(s);
-  SDE_WA_SYSTEM *sde = X->sde;
 
-  if (sde->sde_type == ITO_SDE){ /* Ito type */
-    if (sde->V[0](X->initv, X->destv, sde->params)) return SDE_WA_EVF;
-  }else{                         /* Stratonovich type */
-    if ((status = Strt_to_Ito_drift(X)) != SDE_WA_SUCCESS) return status;
+  if (X->sde->sde_type == ITO_SDE){ /* Ito type */
+    SDE_WA_TRY(sde_wa_eval_V(X, 0, X->initv, X->destv));
+  }else{                            /* Stratonovich type */
+    SDE_WA_TRY(Strt_to_Ito_drift(X));
   }
 
-  for (j=0; j<sde->dim_y; j++)
+  for (j=0; j<X->dim_y; j++)
     X->destv[j] = X->initv[j] + s*X->destv[j];
 
-  for (i=1; i<=sde->dim_BM; i++){
-    if (sde->V[i](X->initv, X->drift_step_interv, sde->params))
-      return SDE_WA_EVF;
-    for (j=0; j<sde->dim_y; j++)
+  for (i=1; i<=X->dim_BM; i++){
+    SDE_WA_TRY(sde_wa_eval_V(X, i, X->initv, X->drift_step_interv));
+    for (j=0; j<X->dim_y; j++)
       X->destv[j] += X->drift_step_interv[j]*sq_s*X->sample_pt.em[i-1];
   }
   return SDE_WA_SUCCESS;

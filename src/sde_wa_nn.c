@@ -23,6 +23,7 @@
 #include "sde_wa.h"
 #include "sde_wa_nn.h"
 #include "sde_wa_butcher.h"
+#include "sde_wa_internal.h"
 
 /*
  * On entry X->sample_pt.nn[2d] = {eta^1_1, ..., eta^d_1,
@@ -32,7 +33,7 @@
  */
 int std_distr_to_Gaussian(SDE_WA_SLTN *X){
   int i;
-  int d = X->sde->dim_BM;
+  int d = X->dim_BM;
   double sq_2 = sqrt(2.0);
   double *eta = X->sample_pt.nn;
   double *tmp = X->nn_sample_pt_interv;
@@ -52,37 +53,33 @@ int std_distr_to_Gaussian(SDE_WA_SLTN *X){
  */
 int nn_vf_W(SDE_WA_SLTN *X, double s,
             const double *step_initv, double *step_destv, int jth){
-  int i, j, status;
+  int i, j;
   double sq_s = sqrt(s);
-  SDE_WA_SYSTEM *sde = X->sde;
+  const double *S = X->sample_pt.nn + (jth-1)*X->dim_BM;
 
-  if (sde->sde_type == ITO_SDE){
-    status = Ito_to_Strt_drift(X, step_initv, step_destv);
-    if (status != SDE_WA_SUCCESS) return status;
+  if (X->sde->sde_type == ITO_SDE){
+    SDE_WA_TRY(Ito_to_Strt_drift(X, step_initv, step_destv));
   }else{
-    if (sde->V[0](step_initv, step_destv, sde->params)) return SDE_WA_EVF;
+    SDE_WA_TRY(sde_wa_eval_V(X, 0, step_initv, step_destv));
   }
 
-  for (j=0; j<sde->dim_y; j++)
+  for (j=0; j<X->dim_y; j++)
     step_destv[j] = 0.5*s*step_destv[j];
 
-  for (i=1; i<=sde->dim_BM; i++){
-    if (sde->V[i](step_initv, X->drift_step_interv, sde->params))
-      return SDE_WA_EVF;
-    for (j=0; j<sde->dim_y; j++)
-      step_destv[j] += sq_s*X->sample_pt.nn[(jth-1)*sde->dim_BM+i-1]
-        *X->drift_step_interv[j];
+  for (i=1; i<=X->dim_BM; i++){
+    SDE_WA_TRY(sde_wa_eval_V(X, i, step_initv, X->drift_step_interv));
+    for (j=0; j<X->dim_y; j++)
+      step_destv[j] += sq_s*S[i-1]*X->drift_step_interv[j];
   }
   return SDE_WA_SUCCESS;
 }
 
 /* One step of the Ninomiya--Ninomiya scheme: exp(W_1) exp(W_2) (x). */
 int sde_wa_nn(SDE_WA_SLTN *X, double s){
-  int status;
   double *tmp;
 
   std_distr_to_Gaussian(X);
-  if ((status = sde_wa_butcher(X, s, 2)) != SDE_WA_SUCCESS) return status;
+  SDE_WA_TRY(sde_wa_butcher(X, s, 2));
   tmp = X->initv;
   X->initv = X->destv;
   X->destv = tmp;

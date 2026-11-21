@@ -23,6 +23,7 @@
 #include "sde_wa.h"
 #include "sde_wa_nv.h"
 #include "sde_wa_butcher.h"
+#include "sde_wa_internal.h"
 
 /* Swap X->initv and X->destv so that the result becomes the next input. */
 static void swap_vec(SDE_WA_SLTN *X){
@@ -35,9 +36,7 @@ static void swap_vec(SDE_WA_SLTN *X){
 static int flow(SDE_WA_SLTN *X, double t, int i){
   if (X->sde->exp_sV[i] == NULL)
     return sde_wa_butcher(X, t, i);
-  if (X->sde->exp_sV[i](t, X->initv, X->destv, X->sde->params))
-    return SDE_WA_EVF;
-  return SDE_WA_SUCCESS;
+  return sde_wa_eval_exp(X, i, t, X->initv, X->destv);
 }
 
 /*
@@ -50,7 +49,7 @@ int sde_wa_nv(SDE_WA_SLTN *X, double s){
   int i, status;
   double sq_s = sqrt(s);
   const double *z = X->sample_pt.nv->rv_nv_n;
-  int d = X->sde->dim_BM;
+  int d = X->dim_BM;
 
   if ((status = flow(X, s/2.0, 0)) != SDE_WA_SUCCESS) return status;
   swap_vec(X);

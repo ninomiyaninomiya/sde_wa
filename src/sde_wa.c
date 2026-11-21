@@ -18,12 +18,14 @@
  * <https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html>.
  */
 
+#include <stdint.h>
 #include <stdlib.h>
 
 #include "sde_wa.h"
 #include "sde_wa_em.h"
 #include "sde_wa_nv.h"
 #include "sde_wa_nn.h"
+#include "sde_wa_internal.h"
 
 SDE_WA_SYSTEM *alloc_SDE_WA_SYSTEM(int N, int d, void *par){
   SDE_WA_SYSTEM *sde;
@@ -72,12 +74,18 @@ SDE_WA_SLTN *alloc_SDE_WA_SLTN(enum ALG alg, int mth_is, SDE_WA_SYSTEM *sde){
   d = (size_t)sde->dim_BM;
   /* stages Y_1..Y_{s-1} and f(Y_0)..f(Y_{s-1}) of the RK method */
   n_stage = (mth_is == 5) ? 11 : 17;
+  /* the largest request is N*n_stage (or 2*d) doubles */
+  if (N > SIZE_MAX/sizeof(double)/17 || d > SIZE_MAX/sizeof(double)/2)
+    return NULL;
 
   sltn = (SDE_WA_SLTN *)calloc(1, sizeof(SDE_WA_SLTN));
   if (sltn == NULL) return NULL;
   sltn->mth_is = mth_is;
   sltn->alg = alg;
   sltn->sde = sde;
+  sltn->dim_y = sde->dim_y;
+  sltn->dim_BM = sde->dim_BM;
+  sltn->fp_check = SDE_WA_FP_CHECK_STEP;
   sltn->initv = alloc_dvec(N);
   sltn->destv = alloc_dvec(N);
   sltn->drift_step_interv = alloc_dvec(N);
@@ -85,7 +93,7 @@ SDE_WA_SLTN *alloc_SDE_WA_SLTN(enum ALG alg, int mth_is, SDE_WA_SYSTEM *sde){
   if (sltn->initv == NULL || sltn->destv == NULL
       || sltn->drift_step_interv == NULL
       || sltn->drift_corrector_matrix == NULL) goto nomem;
-  for (j=0; j<sde->dim_y; j++){
+  for (j=0; j<sltn->dim_y; j++){
     sltn->drift_corrector_matrix[j] = alloc_dvec(N);
     if (sltn->drift_corrector_matrix[j] == NULL) goto nomem;
   }
@@ -128,7 +136,7 @@ void free_SDE_WA_SLTN(SDE_WA_SLTN *sltn){
   free(sltn->drift_step_interv);
   free(sltn->destv);
   if (sltn->drift_corrector_matrix != NULL){
-    for (j=0; j<sltn->sde->dim_y; j++) free(sltn->drift_corrector_matrix[j]);
+    for (j=0; j<sltn->dim_y; j++) free(sltn->drift_corrector_matrix[j]);
     free(sltn->drift_corrector_matrix);
   }
   switch (sltn->alg){
@@ -149,6 +157,13 @@ void free_SDE_WA_SLTN(SDE_WA_SLTN *sltn){
   free(sltn);
 }
 
+int set_SDE_WA_fp_check(SDE_WA_SLTN *sltn, int level){
+  if (sltn == NULL || level < SDE_WA_FP_CHECK_NONE || level > SDE_WA_FP_CHECK_ALL)
+    return SDE_WA_EINVAL;
+  sltn->fp_check = level;
+  return SDE_WA_SUCCESS;
+}
+
 /*
  * Stratonovich drift from Ito drift:
  *   V_0^{Str,j}(y) = V_0^{Ito,j}(y) - (1/2) sum_i sum_k V_i^k(y) dV_i^j/dy^k(y)
@@ -157,17 +172,14 @@ void free_SDE_WA_SLTN(SDE_WA_SLTN *sltn){
 int Ito_to_Strt_drift(SDE_WA_SLTN *X, const double initv[], double destv[]){
   int i, j, k;
   double sum_tmp;
-  SDE_WA_SYSTEM *sde = X->sde;
 
-  if (sde->V[0](initv, destv, sde->params)) return SDE_WA_EVF;
-  for (i=1; i<=sde->dim_BM; i++){
-    if (sde->drift_corrector[i] == NULL) return SDE_WA_EINVAL;
-    if (sde->V[i](initv, X->drift_step_interv, sde->params)) return SDE_WA_EVF;
-    if (sde->drift_corrector[i](initv, X->drift_corrector_matrix, sde->params))
-      return SDE_WA_EVF;
-    for (j=0; j<sde->dim_y; j++){
+  SDE_WA_TRY(sde_wa_eval_V(X, 0, initv, destv));
+  for (i=1; i<=X->dim_BM; i++){
+    SDE_WA_TRY(sde_wa_eval_V(X, i, initv, X->drift_step_interv));
+    SDE_WA_TRY(sde_wa_eval_J(X, i, initv));
+    for (j=0; j<X->dim_y; j++){
       sum_tmp = 0.0;
-      for (k=0; k<sde->dim_y; k++)
+      for (k=0; k<X->dim_y; k++)
         sum_tmp += X->drift_step_interv[k]*X->drift_corrector_matrix[j][k];
       destv[j] -= 0.5*sum_tmp;
     } /* for (j) */
@@ -175,42 +187,78 @@ int Ito_to_Strt_drift(SDE_WA_SLTN *X, const double initv[], double destv[]){
   return SDE_WA_SUCCESS;
 }
 
-static int check_system(const SDE_WA_SYSTEM *sde){
+/* the SDE_WA_SYSTEM must still match the one used at allocation */
+static int check_system(const SDE_WA_SLTN *X){
   int i;
+  const SDE_WA_SYSTEM *sde = X->sde;
+  if (sde->dim_y != X->dim_y || sde->dim_BM != X->dim_BM) return SDE_WA_EINVAL;
+  if (sde->sde_type != ITO_SDE && sde->sde_type != STR_SDE) return SDE_WA_EINVAL;
   for (i=0; i<=sde->dim_BM; i++)
     if (sde->V[i] == NULL) return SDE_WA_EINVAL;
   return SDE_WA_SUCCESS;
 }
 
-int next_SDE_WA(SDE_WA_SLTN *X, double s, double y[], double dy[], void *rv){
-  int j, status;
-  double *sp_ptr;
-  RV_NV *nv_sp_ptr;
+int next_SDE_WA(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                const void *rv){
+  int j, n_rv = 0;
+  const double *sp_ptr = NULL;
+  const RV_NV *nv_sp_ptr;
 
-  if (X == NULL || y == NULL || dy == NULL || rv == NULL || !(s >= 0.0))
-    return SDE_WA_EINVAL;
-  if ((status = check_system(X->sde)) != SDE_WA_SUCCESS) return status;
+  if (X == NULL || y == NULL || dy == NULL || rv == NULL) return SDE_WA_EINVAL;
+  if (isnan(s)) return SDE_WA_ENONFINITE;
+  if (!(s >= 0.0)) return SDE_WA_EINVAL;
+  SDE_WA_TRY(check_system(X));
 
   switch (X->alg){
   case Euler_Maruyama:
-    sp_ptr = (double *)rv;
-    for (j=0; j<X->sde->dim_BM; j++) X->sample_pt.em[j] = sp_ptr[j];
+    sp_ptr = (const double *)rv;
+    n_rv = X->dim_BM;
+    for (j=0; j<n_rv; j++) X->sample_pt.em[j] = sp_ptr[j];
     break;
   case Ninomiya_Victoir:
-    nv_sp_ptr = (RV_NV *)rv;
+    nv_sp_ptr = (const RV_NV *)rv;
     if (nv_sp_ptr->rv_nv_n == NULL) return SDE_WA_EINVAL;
+    if (nv_sp_ptr->rv_nv_b != Coin_T && nv_sp_ptr->rv_nv_b != Coin_H)
+      return SDE_WA_EINVAL;
+    sp_ptr = nv_sp_ptr->rv_nv_n;
+    n_rv = X->dim_BM;
     X->sample_pt.nv->rv_nv_b = nv_sp_ptr->rv_nv_b;
-    for (j=0; j<X->sde->dim_BM; j++)
-      X->sample_pt.nv->rv_nv_n[j] = nv_sp_ptr->rv_nv_n[j];
+    for (j=0; j<n_rv; j++) X->sample_pt.nv->rv_nv_n[j] = sp_ptr[j];
     break;
   case Ninomiya_Ninomiya:
-    sp_ptr = (double *)rv;
-    for (j=0; j<2*X->sde->dim_BM; j++) X->sample_pt.nn[j] = sp_ptr[j];
+    sp_ptr = (const double *)rv;
+    n_rv = 2*X->dim_BM;
+    for (j=0; j<n_rv; j++) X->sample_pt.nn[j] = sp_ptr[j];
     break;
   }
-  for (j=0; j<X->sde->dim_y; j++) X->initv[j] = y[j];
-  status = X->one_step(X, s);
-  if (status != SDE_WA_SUCCESS) return status;
-  for (j=0; j<X->sde->dim_y; j++) dy[j] = X->destv[j];
+  if (X->fp_check >= SDE_WA_FP_CHECK_STEP
+      && !(isfinite(s) && sde_wa_all_finite(y, X->dim_y)
+           && sde_wa_all_finite(sp_ptr, n_rv)))
+    return SDE_WA_ENONFINITE;
+
+  for (j=0; j<X->dim_y; j++) X->initv[j] = y[j];
+  SDE_WA_TRY(X->one_step(X, s));
+  if (X->fp_check >= SDE_WA_FP_CHECK_STEP
+      && !sde_wa_all_finite(X->destv, X->dim_y))
+    return SDE_WA_ENONFINITE;
+  for (j=0; j<X->dim_y; j++) dy[j] = X->destv[j];
   return SDE_WA_SUCCESS;
+}
+
+int next_SDE_WA_EM(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                   const double z[]){
+  if (X == NULL || X->alg != Euler_Maruyama) return SDE_WA_EINVAL;
+  return next_SDE_WA(X, s, y, dy, z);
+}
+
+int next_SDE_WA_NV(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                   const RV_NV *rv){
+  if (X == NULL || X->alg != Ninomiya_Victoir) return SDE_WA_EINVAL;
+  return next_SDE_WA(X, s, y, dy, rv);
+}
+
+int next_SDE_WA_NN(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                   const double eta[]){
+  if (X == NULL || X->alg != Ninomiya_Ninomiya) return SDE_WA_EINVAL;
+  return next_SDE_WA(X, s, y, dy, eta);
 }

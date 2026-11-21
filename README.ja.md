@@ -55,8 +55,23 @@ make check      # テストを実行
 [`include/sde_wa.h`](include/sde_wa.h) を見てください。
 
 1ステップ分の乱数入力は、EM では `double[d]`、NV では `RV_NV`(公平なコイン1枚と
-`d` 個の正規乱数)、NN では `double[2d]` です。すべての関数は `SDE_WA_SUCCESS` (0)
-か、`sde_wa_errno.h` に定義されたエラーコードを返します。
+`d` 個の正規乱数)、NN では `double[2d]` です。型付きの関数 `next_SDE_WA_EM`、
+`next_SDE_WA_NV`、`next_SDE_WA_NN` は、入力の型がアルゴリズムと合っているかを
+検査します。version 1.0 の `next_SDE_WA(..., void *rv)` もそのまま使えます。
+
+すべての関数は `SDE_WA_SUCCESS` (0) か、`sde_wa_errno.h` に定義されたエラーコード
+を返します。エラーのときは出力を変更しません。
+
+- `SDE_WA_EINVAL`:引数が不正か、必要な関数が設定されていない。
+- `SDE_WA_EVF`:利用者の関数が非0を返した。弱近似スキームは状態を SDE の定義域内に
+  保つとは限らないので、`y` が定義域外(例:分散が負)のときには、ベクトル場が非0を
+  返すようにしてください。
+- `SDE_WA_ENONFINITE`:入力か結果に NaN または無限大が含まれる。既定では、各ステップの
+  入力と結果を検査します。`set_SDE_WA_fp_check(sl, SDE_WA_FP_CHECK_ALL)` にすると
+  利用者関数の評価ごとにも検査し、`SDE_WA_FP_CHECK_NONE` にすると検査をしません。
+  `-ffast-math` でコンパイルすると、この検査は働きません。
+
+`SDE_WA_SLTN` は作業用配列を持つので、スレッドごとに別のものを使ってください。
 
 `drift_corrector[i]` には $\partial V_i^j/\partial y^k$ を与えます。これが必要になるのは、
 伊藤形式で NV や NN を使うときと、Stratonovich 形式で EM を使うときです。

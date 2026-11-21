@@ -25,6 +25,18 @@ on the version that corresponds to the manual (commit 9b15bfd, 2014-02-27).
 - Added: function pointer typedefs, `extern "C"` guards, version macros.
 - Added: CMake and Makefile builds, tests (including a deterministic
   weak-order test), a self-contained example, CI.
+- Added: NaN/infinity detection. The inputs and the result of every step are
+  checked by default and reported as `SDE_WA_ENONFINITE` (previously a NaN
+  produced by a vector field was returned with `SDE_WA_SUCCESS`);
+  `set_SDE_WA_fp_check()` selects no checks or checks of every user function
+  evaluation.
+- Added: typed step functions `next_SDE_WA_EM/NV/NN`; `next_SDE_WA` takes
+  `const` inputs and accepts `y == dy`.
+- Fixed: `free_SDE_WA_SLTN` read the (possibly already freed)
+  `SDE_WA_SYSTEM`; the dimensions are now copied into the solver, and a later
+  change of `dim_y`/`dim_BM` is reported instead of overflowing buffers.
+- Fixed: unchecked size overflow in allocation; invalid coin values of NV are
+  rejected.
 - The numerical results are identical to those of the 2014 version.
 
 ## 1.0 (2011)

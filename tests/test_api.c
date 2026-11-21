@@ -18,6 +18,7 @@
  * <https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html>.
  */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -33,6 +34,9 @@ static int V0(const double y[], double dy[], void *p){
 }
 static int V1(const double y[], double dy[], void *p){
   (void)p; dy[0] = 0.5*y[0]; return 0;
+}
+static int V_nan(const double y[], double dy[], void *p){
+  (void)y; (void)p; dy[0] = NAN; return 0;
 }
 static int V_bad(const double y[], double dy[], void *p){
   (void)y; (void)dy; (void)p; return 42;
@@ -86,6 +90,56 @@ int main(void){
   rv.rv_nv_b = Coin_H; rv.rv_nv_n = z;
   CHECK(next_SDE_WA(sl, 0.1, &x, &y, &rv) == SDE_WA_EVF);
   free_SDE_WA_SLTN(sl);
+
+  /* NaN and infinity */
+  sde->V[1] = V1;
+  sl = alloc_SDE_WA_SLTN(Ninomiya_Ninomiya, 5, sde);
+  {
+    double nanv = NAN, infv = INFINITY, zn[2] = {NAN, 0.0};
+    y = 123.0;
+    CHECK(next_SDE_WA(sl, 0.1, &nanv, &y, z) == SDE_WA_ENONFINITE);
+    CHECK(next_SDE_WA(sl, 0.1, &infv, &y, z) == SDE_WA_ENONFINITE);
+    CHECK(next_SDE_WA(sl, 0.1, &x, &y, zn) == SDE_WA_ENONFINITE);
+    CHECK(next_SDE_WA(sl, NAN, &x, &y, z) == SDE_WA_ENONFINITE);
+    CHECK(next_SDE_WA(sl, INFINITY, &x, &y, z) == SDE_WA_ENONFINITE);
+    CHECK(y == 123.0);                       /* dy unchanged on error */
+    sde->V[1] = V_nan;
+    CHECK(next_SDE_WA(sl, 0.1, &x, &y, z) == SDE_WA_ENONFINITE);
+    CHECK(set_SDE_WA_fp_check(sl, SDE_WA_FP_CHECK_ALL) == SDE_WA_SUCCESS);
+    CHECK(next_SDE_WA(sl, 0.1, &x, &y, z) == SDE_WA_ENONFINITE);
+    CHECK(set_SDE_WA_fp_check(sl, SDE_WA_FP_CHECK_NONE) == SDE_WA_SUCCESS);
+    CHECK(next_SDE_WA(sl, 0.1, &x, &y, z) == SDE_WA_SUCCESS && isnan(y));
+    CHECK(set_SDE_WA_fp_check(sl, 3) == SDE_WA_EINVAL);
+    sde->V[1] = V1;
+  }
+
+  /* typed variants reject a mismatching algorithm */
+  CHECK(next_SDE_WA_NN(sl, 0.1, &x, &y, z) == SDE_WA_SUCCESS);
+  CHECK(next_SDE_WA_EM(sl, 0.1, &x, &y, z) == SDE_WA_EINVAL);
+  CHECK(next_SDE_WA_NV(sl, 0.1, &x, &y, &rv) == SDE_WA_EINVAL);
+
+  /* y and dy may be the same array */
+  {
+    double a = 1.0;
+    CHECK(next_SDE_WA(sl, 0.1, &x, &y, z) == SDE_WA_SUCCESS);
+    CHECK(next_SDE_WA(sl, 0.1, &a, &a, z) == SDE_WA_SUCCESS && a == y);
+  }
+
+  /* changing the dimensions after allocating the solver is detected */
+  sde->dim_y = 2;
+  CHECK(next_SDE_WA(sl, 0.1, &x, &y, z) == SDE_WA_EINVAL);
+  sde->dim_y = 1;
+
+  /* invalid coin */
+  free_SDE_WA_SLTN(sl);
+  sl = alloc_SDE_WA_SLTN(Ninomiya_Victoir, 5, sde);
+  rv.rv_nv_b = (enum Bernoulli_rv)5;
+  CHECK(next_SDE_WA_NV(sl, 0.1, &x, &y, &rv) == SDE_WA_EINVAL);
+
+  /* the solver may be freed after the system */
+  free_SDE_WA_SYSTEM(sde);
+  free_SDE_WA_SLTN(sl);
+  sde = alloc_SDE_WA_SYSTEM(1, 1, NULL);
 
   /* version 1.0 names are still available */
   CHECK(STR == STR_SDE && N_V == Ninomiya_Victoir && H == Coin_H);

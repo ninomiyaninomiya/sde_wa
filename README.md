@@ -68,15 +68,33 @@ SDE_WA_SLTN *sl = alloc_SDE_WA_SLTN(Ninomiya_Ninomiya, 5, sde); /* RK order 5 or
 
 double z[2*d];                      /* NN: 2d i.i.d. N(0,1) per step */
 /* fill z, then advance one step of size dt from x to y */
-next_SDE_WA(sl, dt, x, y, z);
+int status = next_SDE_WA_NN(sl, dt, x, y, z);   /* SDE_WA_SUCCESS == 0 */
 
 free_SDE_WA_SLTN(sl);
 free_SDE_WA_SYSTEM(sde);
 ```
 
 The random input of a step is `double[d]` for EM, an `RV_NV` (a fair coin and
-`d` normals) for NV, and `double[2d]` for NN. Every function returns
-`SDE_WA_SUCCESS` (0) or an error code from `sde_wa_errno.h`. See
+`d` normals) for NV, and `double[2d]` for NN. The typed functions
+`next_SDE_WA_EM`, `next_SDE_WA_NV` and `next_SDE_WA_NN` check that it matches
+the algorithm; the generic `next_SDE_WA(..., void *rv)` of version 1.0 is
+still available.
+
+Every function returns `SDE_WA_SUCCESS` (0) or an error code from
+`sde_wa_errno.h`; on error the output is left unchanged.
+
+- `SDE_WA_EINVAL`: invalid argument, or a required function is missing.
+- `SDE_WA_EVF`: a user function returned non-zero. A vector field should do
+  so when `y` is outside its domain (e.g. a negative variance), since weak
+  approximation schemes need not keep the state inside the domain.
+- `SDE_WA_ENONFINITE`: NaN or infinity in the input or the result. By
+  default the inputs and the result of every step are checked;
+  `set_SDE_WA_fp_check(sl, SDE_WA_FP_CHECK_ALL)` also checks every evaluation
+  of a user function, and `SDE_WA_FP_CHECK_NONE` turns the checks off. The
+  checks do not work when compiled with `-ffast-math`.
+
+A solver (`SDE_WA_SLTN`) holds work arrays, so use a separate one in each
+thread. See
 [`examples/quickstart.c`](examples/quickstart.c) for a complete program, and
 the full description in [`include/sde_wa.h`](include/sde_wa.h).
 

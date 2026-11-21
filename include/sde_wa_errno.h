@@ -21,12 +21,15 @@
 #ifndef SDE_WA_ERRNO_H
 #define SDE_WA_ERRNO_H
 
+#include <errno.h>   /* kept for backward compatibility with 1.0 programs */
+
 enum {
   SDE_WA_SUCCESS = 0,   /* success */
   SDE_WA_FAILURE = -1,  /* generic failure */
   SDE_WA_NOMEM   = 1,   /* memory allocation failed */
   SDE_WA_EINVAL  = 2,   /* invalid argument or incomplete SDE_WA_SYSTEM */
-  SDE_WA_EVF     = 3    /* a user-supplied function returned non-zero */
+  SDE_WA_EVF     = 3,   /* a user-supplied function returned non-zero */
+  SDE_WA_ENONFINITE = 4 /* NaN or infinity in the input or the result */
 };
 
 #endif /* SDE_WA_ERRNO_H */

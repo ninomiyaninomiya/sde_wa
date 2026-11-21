@@ -22,101 +22,96 @@
 #include "sde_wa_butcher.h"
 #include "sde_wa_nn.h"
 
-/* Records the first failure among the stage evaluations. */
-#define STAGE(call) do { if (status == SDE_WA_SUCCESS) { \
-    int rc_ = (call); \
-    if (rc_ != SDE_WA_SUCCESS) status = rc_; } } while (0)
-#define VF(call) STAGE((call) ? SDE_WA_EVF : SDE_WA_SUCCESS)
+#include "sde_wa_internal.h"
 
 int sde_wa_butcher(SDE_WA_SLTN *X, double s, int jth){
   
   double *Y1, *Y2, *Y3, *Y4, *Y5;
   double *fY0, *fY1, *fY2, *fY3, *fY4, *fY5;
-  int status = SDE_WA_SUCCESS;
   int i;
   
   switch (X->mth_is){
   case 5:
     Y1 = X->rk_step_interv;
-    Y2 = Y1+X->sde->dim_y;
-    Y3 = Y1+2*X->sde->dim_y;
-    Y4 = Y1+3*X->sde->dim_y;
-    Y5 = Y1+4*X->sde->dim_y;
-    fY0 = Y1+5*X->sde->dim_y;
-    fY1 = Y1+6*X->sde->dim_y;
-    fY2 = Y1+7*X->sde->dim_y;
-    fY3 = Y1+8*X->sde->dim_y;
-    fY4 = Y1+9*X->sde->dim_y;
-    fY5 = Y1+10*X->sde->dim_y;
+    Y2 = Y1+X->dim_y;
+    Y3 = Y1+2*X->dim_y;
+    Y4 = Y1+3*X->dim_y;
+    Y5 = Y1+4*X->dim_y;
+    fY0 = Y1+5*X->dim_y;
+    fY1 = Y1+6*X->dim_y;
+    fY2 = Y1+7*X->dim_y;
+    fY3 = Y1+8*X->dim_y;
+    fY4 = Y1+9*X->dim_y;
+    fY5 = Y1+10*X->dim_y;
 
     if (X->alg == Ninomiya_Victoir){ /* 5th RK for N_V */
       if (jth==0 && X->sde->sde_type==ITO_SDE){/* V_0 && Ito form */
-	STAGE(Ito_to_Strt_drift(X, X->initv, fY0));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(Ito_to_Strt_drift(X, X->initv, fY0));
+	for (i=0; i<X->dim_y; i++)
 	  Y1[i] = X->initv[i] + (2.0/5.0)*s*fY0[i]; 
-	STAGE(Ito_to_Strt_drift(X, Y1, fY1));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(Ito_to_Strt_drift(X, Y1, fY1));
+	for (i=0; i<X->dim_y; i++)
 	  Y2[i] = X->initv[i] + (11.0/64.0)*s*fY0[i] + (5.0/64.0)*s*fY1[i];
-	STAGE(Ito_to_Strt_drift(X, Y2, fY2));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(Ito_to_Strt_drift(X, Y2, fY2));
+	for (i=0; i<X->dim_y; i++)
 	  Y3[i] = X->initv[i] + (1.0/2.0)*s*fY2[i];
-	STAGE(Ito_to_Strt_drift(X, Y3, fY3));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(Ito_to_Strt_drift(X, Y3, fY3));
+	for (i=0; i<X->dim_y; i++)
 	  Y4[i] = X->initv[i] + (3.0/64.0)*s*fY0[i] - (15.0/64.0)*s*fY1[i]
 	    + (3.0/8.0)*s*fY2[i] + (9.0/16.0)*s*fY3[i];
-	STAGE(Ito_to_Strt_drift(X, Y4, fY4));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(Ito_to_Strt_drift(X, Y4, fY4));
+	for (i=0; i<X->dim_y; i++)
 	  Y5[i] = X->initv[i] + (5.0/7.0)*s*fY1[i] + (6.0/7.0)*s*fY2[i]
 	    -(12.0/7.0)*s*fY3[i] + (8.0/7.0)*s*fY4[i];
-	STAGE(Ito_to_Strt_drift(X, Y5, fY5));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(Ito_to_Strt_drift(X, Y5, fY5));
+	for (i=0; i<X->dim_y; i++)
 	  X->destv[i] = X->initv[i] + (7.0/90.0)*s*fY0[i] + (32.0/90.0)*s*fY2[i]
 	    + (12.0/90.0)*s*fY3[i] + (32.0/90.0)*s*fY4[i] 
 	    + (7.0/90.0)*s*fY5[i];	
       }else{ /* V_1,..., V_d or Stratonovich form */
-	VF(X->sde->V[jth](X->initv, fY0, X->sde->params));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(sde_wa_eval_V(X, jth, X->initv, fY0));
+	for (i=0; i<X->dim_y; i++)
 	  Y1[i] = X->initv[i] + (2.0/5.0)*s*fY0[i]; 
-	VF(X->sde->V[jth](Y1, fY1, X->sde->params));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(sde_wa_eval_V(X, jth, Y1, fY1));
+	for (i=0; i<X->dim_y; i++)
 	  Y2[i] = X->initv[i] + (11.0/64.0)*s*fY0[i] + (5.0/64.0)*s*fY1[i];
-	VF(X->sde->V[jth](Y2, fY2, X->sde->params));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(sde_wa_eval_V(X, jth, Y2, fY2));
+	for (i=0; i<X->dim_y; i++)
 	  Y3[i] = X->initv[i] + (1.0/2.0)*s*fY2[i];
-	VF(X->sde->V[jth](Y3, fY3, X->sde->params));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(sde_wa_eval_V(X, jth, Y3, fY3));
+	for (i=0; i<X->dim_y; i++)
 	  Y4[i] = X->initv[i] + (3.0/64.0)*s*fY0[i] - (15.0/64.0)*s*fY1[i]
 	    + (3.0/8.0)*s*fY2[i] + (9.0/16.0)*s*fY3[i];
-	VF(X->sde->V[jth](Y4, fY4, X->sde->params));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(sde_wa_eval_V(X, jth, Y4, fY4));
+	for (i=0; i<X->dim_y; i++)
 	  Y5[i] = X->initv[i] + (5.0/7.0)*s*fY1[i] + (6.0/7.0)*s*fY2[i]
 	    -(12.0/7.0)*s*fY3[i] + (8.0/7.0)*s*fY4[i];
-	VF(X->sde->V[jth](Y5, fY5, X->sde->params));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(sde_wa_eval_V(X, jth, Y5, fY5));
+	for (i=0; i<X->dim_y; i++)
 	  X->destv[i] = X->initv[i] + (7.0/90.0)*s*fY0[i] + (32.0/90.0)*s*fY2[i]
 	    + (12.0/90.0)*s*fY3[i] + (32.0/90.0)*s*fY4[i] + (7.0/90.0)*s*fY5[i];
       }
     }else{ /* 5th RK for N_N */
     
-      STAGE(nn_vf_W(X, s, X->initv, fY0, jth));
-      for (i=0; i<X->sde->dim_y; i++)
+      SDE_WA_TRY(nn_vf_W(X, s, X->initv, fY0, jth));
+      for (i=0; i<X->dim_y; i++)
 	Y1[i] = X->initv[i] + (2.0/5.0)*fY0[i]; 
-      STAGE(nn_vf_W(X, s, Y1, fY1, jth));
-      for (i=0; i<X->sde->dim_y; i++)
+      SDE_WA_TRY(nn_vf_W(X, s, Y1, fY1, jth));
+      for (i=0; i<X->dim_y; i++)
 	Y2[i] = X->initv[i] + (11.0/64.0)*fY0[i] + (5.0/64.0)*fY1[i];
-      STAGE(nn_vf_W(X, s, Y2,  fY2, jth));
-      for (i=0; i<X->sde->dim_y; i++)
+      SDE_WA_TRY(nn_vf_W(X, s, Y2,  fY2, jth));
+      for (i=0; i<X->dim_y; i++)
 	Y3[i] = X->initv[i] + (1.0/2.0)*fY2[i];
-      STAGE(nn_vf_W(X, s, Y3,  fY3, jth));
-      for (i=0; i<X->sde->dim_y; i++)
+      SDE_WA_TRY(nn_vf_W(X, s, Y3,  fY3, jth));
+      for (i=0; i<X->dim_y; i++)
 	Y4[i] = X->initv[i] + (3.0/64.0)*fY0[i] - (15.0/64.0)*fY1[i]
 	  + (3.0/8.0)*fY2[i] + (9.0/16.0)*fY3[i];
-      STAGE(nn_vf_W(X, s, Y4,  fY4, jth));
-      for (i=0; i<X->sde->dim_y; i++)
+      SDE_WA_TRY(nn_vf_W(X, s, Y4,  fY4, jth));
+      for (i=0; i<X->dim_y; i++)
 	Y5[i] = X->initv[i] + (5.0/7.0)*fY1[i] + (6.0/7.0)*fY2[i]
 	  -(12.0/7.0)*fY3[i] + (8.0/7.0)*fY4[i];
-      STAGE(nn_vf_W(X, s, Y5,  fY5, jth));
-      for (i=0; i<X->sde->dim_y; i++)
+      SDE_WA_TRY(nn_vf_W(X, s, Y5,  fY5, jth));
+      for (i=0; i<X->dim_y; i++)
 	X->destv[i] = X->initv[i] + (7.0/90.0)*fY0[i] + (32.0/90.0)*fY2[i]
 	  + (12.0/90.0)*fY3[i] + (32.0/90.0)*fY4[i] + (7.0/90.0)*fY5[i];  
     }
@@ -162,123 +157,123 @@ int sde_wa_butcher(SDE_WA_SLTN *X, double s, int jth){
       double *fY6, *fY7, *fY8;
       
       Y1=X->rk_step_interv;
-      Y2=Y1+X->sde->dim_y;
-      Y3=Y1+2*X->sde->dim_y;
-      Y4=Y1+3*X->sde->dim_y;
-      Y5=Y1+4*X->sde->dim_y;
-      Y6=Y1+5*X->sde->dim_y;
-      Y7=Y1+6*X->sde->dim_y;
-      Y8=Y1+7*X->sde->dim_y;
-      fY0=Y1+8*X->sde->dim_y;
-      fY1=Y1+9*X->sde->dim_y;
-      fY2=Y1+10*X->sde->dim_y;
-      fY3=Y1+11*X->sde->dim_y;
-      fY4=Y1+12*X->sde->dim_y;
-      fY5=Y1+13*X->sde->dim_y;
-      fY6=Y1+14*X->sde->dim_y;
-      fY7=Y1+15*X->sde->dim_y;
-      fY8=Y1+16*X->sde->dim_y;
+      Y2=Y1+X->dim_y;
+      Y3=Y1+2*X->dim_y;
+      Y4=Y1+3*X->dim_y;
+      Y5=Y1+4*X->dim_y;
+      Y6=Y1+5*X->dim_y;
+      Y7=Y1+6*X->dim_y;
+      Y8=Y1+7*X->dim_y;
+      fY0=Y1+8*X->dim_y;
+      fY1=Y1+9*X->dim_y;
+      fY2=Y1+10*X->dim_y;
+      fY3=Y1+11*X->dim_y;
+      fY4=Y1+12*X->dim_y;
+      fY5=Y1+13*X->dim_y;
+      fY6=Y1+14*X->dim_y;
+      fY7=Y1+15*X->dim_y;
+      fY8=Y1+16*X->dim_y;
       	  
       if (X->alg == Ninomiya_Victoir){ /* 7th RK for N_V */
 	if (jth==0 && X->sde->sde_type==ITO_SDE){/* V_0 && Ito form */
-	  STAGE(Ito_to_Strt_drift(X, X->initv, fY0));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, X->initv, fY0));
+	  for (i=0; i<X->dim_y; i++)
 	    Y1[i] = X->initv[i] + a21*s*fY0[i];
-	  STAGE(Ito_to_Strt_drift(X, Y1, fY1));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y1, fY1));
+	  for (i=0; i<X->dim_y; i++)
 	    Y2[i] = X->initv[i] + a32*s*fY1[i];
-	  STAGE(Ito_to_Strt_drift(X, Y2, fY2));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y2, fY2));
+	  for (i=0; i<X->dim_y; i++)
 	    Y3[i] = X->initv[i] + a41*s*fY0[i]+a43*s*fY2[i];
-	  STAGE(Ito_to_Strt_drift(X, Y3, fY3));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y3, fY3));
+	  for (i=0; i<X->dim_y; i++)
 	    Y4[i] = X->initv[i] + a51*s*fY0[i] + a53*s*fY2[i] + a54*s*fY3[i];
-	  STAGE(Ito_to_Strt_drift(X, Y4, fY4));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y4, fY4));
+	  for (i=0; i<X->dim_y; i++)
 	    Y5[i] = X->initv[i] + a61*s*fY0[i]
 	      + a63*s*fY2[i] + a64*s*fY3[i] + a65*s*fY4[i];
-	  STAGE(Ito_to_Strt_drift(X, Y5, fY5));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y5, fY5));
+	  for (i=0; i<X->dim_y; i++)
 	    Y6[i] = X->initv[i] + a71*s*fY0[i]
 	      + a73*s*fY2[i] + a74*s*fY3[i] + a75*s*fY4[i] + a76*s*fY5[i];
-	  STAGE(Ito_to_Strt_drift(X, Y6, fY6));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y6, fY6));
+	  for (i=0; i<X->dim_y; i++)
 	    Y7[i] = X->initv[i] + a81*s*fY0[i] + a84*s*fY3[i]
 	      + a85*s*fY4[i] + a86*s*fY5[i] + a87*s*fY6[i];
-	  STAGE(Ito_to_Strt_drift(X, Y7, fY7));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y7, fY7));
+	  for (i=0; i<X->dim_y; i++)
 	    Y8[i] = X->initv[i] + a91*s*fY0[i] + +a93*s*fY2[i] + a94*s*fY3[i] 
 	      + a95*s*fY4[i] 
 	      + a96*s*fY5[i] +a97*s*fY6[i] + a98*s*fY7[i];
-	  STAGE(Ito_to_Strt_drift(X, Y8, fY8));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(Ito_to_Strt_drift(X, Y8, fY8));
+	  for (i=0; i<X->dim_y; i++)
 	    X->destv[i] = X->initv[i] + b4*s*fY3[i] + b5*s*fY4[i] + b6*s*fY5[i] 
 	      + b7*s*fY6[i] + b8*s*fY7[i] + b9*s*fY8[i];
 	}else{ /* V_1, ... V_d, or Stratonovich form */
-	  VF(X->sde->V[jth](X->initv,fY0, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, X->initv, fY0));
+	  for (i=0; i<X->dim_y; i++)
 	    Y1[i] = X->initv[i] + a21*s*fY0[i]; 
-	  VF(X->sde->V[jth](Y1, fY1, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y1, fY1));
+	  for (i=0; i<X->dim_y; i++)
 	    Y2[i] = X->initv[i] + a32*s*fY1[i];
-	  VF(X->sde->V[jth](Y2, fY2, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y2, fY2));
+	  for (i=0; i<X->dim_y; i++)
 	    Y3[i] = X->initv[i] + a41*s*fY0[i]+a43*s*fY2[i];
-	  VF(X->sde->V[jth](Y3, fY3, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y3, fY3));
+	  for (i=0; i<X->dim_y; i++)
 	    Y4[i] = X->initv[i] + a51*s*fY0[i] + a53*s*fY2[i] + a54*s*fY3[i];
-	  VF(X->sde->V[jth](Y4, fY4, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y4, fY4));
+	  for (i=0; i<X->dim_y; i++)
 	    Y5[i] = X->initv[i] + a61*s*fY0[i] + a63*s*fY2[i] + a64*s*fY3[i]
 	      + a65*s*fY4[i];
-	  VF(X->sde->V[jth](Y5, fY5, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y5, fY5));
+	  for (i=0; i<X->dim_y; i++)
 	    Y6[i] = X->initv[i] + a71*s*fY0[i] + a73*s*fY2[i] + a74*s*fY3[i]
 	      + a75*s*fY4[i] + a76*s*fY5[i];
-	  VF(X->sde->V[jth](Y6, fY6, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y6, fY6));
+	  for (i=0; i<X->dim_y; i++)
 	    Y7[i] = X->initv[i] + a81*s*fY0[i] + a84*s*fY3[i] + a85*s*fY4[i]
 	      + a86*s*fY5[i] + a87*s*fY6[i];
-	  VF(X->sde->V[jth](Y7, fY7, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y7, fY7));
+	  for (i=0; i<X->dim_y; i++)
 	    Y8[i] = X->initv[i] + a91*s*fY0[i] + +a93*s*fY2[i] + a94*s*fY3[i] 
 	      + a95*s*fY4[i] + a96*s*fY5[i] +a97*s*fY6[i] + a98*s*fY7[i];
-	  VF(X->sde->V[jth](Y8, fY8, X->sde->params));
-	  for (i=0; i<X->sde->dim_y; i++)
+	  SDE_WA_TRY(sde_wa_eval_V(X, jth, Y8, fY8));
+	  for (i=0; i<X->dim_y; i++)
 	    X->destv[i] = X->initv[i] + b4*s*fY3[i] + b5*s*fY4[i] + b6*s*fY5[i] 
 	      + b7*s*fY6[i] + b8*s*fY7[i] + b9*s*fY8[i];
 	}
       }else{ /* 7th RK for N_N */
-	STAGE(nn_vf_W(X, s, X->initv, fY0, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, X->initv, fY0, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y1[i] = X->initv[i] + a21*fY0[i];
-	STAGE(nn_vf_W(X, s, Y1, fY1, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y1, fY1, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y2[i] = X->initv[i] + a32*fY1[i];
-	STAGE(nn_vf_W(X, s, Y2, fY2, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y2, fY2, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y3[i] = X->initv[i] + a41*fY0[i]+a43*fY2[i];
-	STAGE(nn_vf_W(X, s, Y3, fY3, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y3, fY3, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y4[i] = X->initv[i] + a51*fY0[i] + a53*fY2[i] + a54*fY3[i];
-	STAGE(nn_vf_W(X, s, Y4, fY4, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y4, fY4, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y5[i] = X->initv[i] + a61*fY0[i] + a63*fY2[i] + a64*fY3[i]
 	    + a65*fY4[i];
-	STAGE(nn_vf_W(X, s, Y5, fY5, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y5, fY5, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y6[i] = X->initv[i] + a71*fY0[i] + a73*fY2[i] + a74*fY3[i]
 	    + a75*fY4[i] + a76*fY5[i];
-	STAGE(nn_vf_W(X, s, Y6, fY6, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y6, fY6, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y7[i] = X->initv[i] + a81*fY0[i] + a84*fY3[i] + a85*fY4[i]
 	    + a86*fY5[i] + a87*fY6[i];
-	STAGE(nn_vf_W(X, s, Y7, fY7, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y7, fY7, jth));
+	for (i=0; i<X->dim_y; i++)
 	  Y8[i] = X->initv[i] + a91*fY0[i] + +a93*fY2[i] + a94*fY3[i] 
 	    + a95*fY4[i] + a96*fY5[i] +a97*fY6[i] + a98*fY7[i];
-	STAGE(nn_vf_W(X, s, Y8, fY8, jth));
-	for (i=0; i<X->sde->dim_y; i++)
+	SDE_WA_TRY(nn_vf_W(X, s, Y8, fY8, jth));
+	for (i=0; i<X->dim_y; i++)
 	  X->destv[i] = X->initv[i] + b4*fY3[i] + b5*fY4[i] + b6*fY5[i] 
 	    + b7*fY6[i] + b8*fY7[i] + b9*fY8[i];
       }/* else */
@@ -287,6 +282,6 @@ int sde_wa_butcher(SDE_WA_SLTN *X, double s, int jth){
   default:
     return SDE_WA_EINVAL;   /* mth_is must be 5 or 7 */
   }/* switch (m) */
-  return status;
+  return SDE_WA_SUCCESS;
 }
 
