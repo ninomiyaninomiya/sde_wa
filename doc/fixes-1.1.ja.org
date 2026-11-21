@@ -1,0 +1,196 @@
+#+TITLE: SDE_WA 1.1 の修正内容
+#+AUTHOR: Mariko Ninomiya, Syoiti Ninomiya
+#+DATE: 2026-11-21
+#+LANGUAGE: ja
+#+OPTIONS: toc:2 num:t ^:{}
+#+STARTUP: overview
+
+* 概要
+SDE_WA 1.1 は、2011 年から 2023 年まで Google Sites で公開していた SDE_WA
+1.0 を復元し、修正を加えた版である。起点にしたのは、マニュアル (CARF-F-274)
+の記述と一致する 2014-02-27 のコミット =9b15bfd= である。
+
+- API は 1.0 と互換である。1.0 用に書かれたプログラムは、変更なしでコンパイルでき、同じ結果を与える。
+- 数値結果は 2014 年版と一致する。マニュアルの3つのサンプルプログラムの出力が、全桁一致することを確かめた。
+- 挙動が変わる点は1つだけである。従来 =SDE_WA_SUCCESS= とともに NaN を返していた場合が、既定でエラー =SDE_WA_ENONFINITE= になる([[*NaN と無限大の検出][3.1]] を参照)。
+
+2014-08 の未完成コミット =a6e1818=(ベクトル場に時刻引数を加える途中のもの)
+は、ブランチ =wip/time-dependent-vf= に残してある。
+
+* 1.0 にあった不具合の修正
+** SDE_WA_SYSTEM の未初期化メンバ
+- 問題 :: =alloc_SDE_WA_SYSTEM= は =V=, =drift_corrector=, =exp_sV= を
+  =malloc= で確保しており、中身を初期化していなかった。=sde_type= も同様である。
+  NV は =exp_sV[i] == NULL= であるかどうかで厳密な流れと Runge--Kutta 法を切り替えるので、
+  利用者がすべての要素に =NULL= を代入し忘れると、ゴミ値を関数ポインタとして呼び出していた。
+- 修正 :: 配列を =calloc= で確保し、全要素を =NULL= に初期化する。=sde_type= の既定値は
+  =ITO_SDE= とする。
+
+** Jacobi 行列が未設定のときのクラッシュ
+- 問題 :: 伊藤形式と Stratonovich 形式の間でドリフトを変換するには
+  =drift_corrector[i]= ($\partial V_i^j/\partial y^k$) が必要である。
+  これが未設定のまま変換を行うと、NULL ポインタを呼び出して segfault した。
+  変換が必要になるのは、伊藤形式で NV/NN を使うときと、Stratonovich 形式で EM を使うときである。
+- 修正 :: 呼び出す前に検査し、=SDE_WA_EINVAL= を返す。
+
+** メモリ確保の失敗とサイズのあふれ
+- 問題 :: =malloc= の戻り値を検査していなかった。また、=sizeof(double)*N*17= の乗算が
+  あふれる場合も考慮していなかった。
+- 修正 :: すべての確保を検査し、失敗したらそれまでに確保した分を解放して =NULL= を返す。
+  確保の前に、サイズがあふれないことも確かめる。
+
+** exit(0) による終了
+- 問題 :: Runge--Kutta 法の次数 =mth_is= が 5 でも 7 でもないとき、=sde_wa_butcher= が
+  =exit(0)= でプログラムごと終了していた。しかも終了状態は「成功」だった。
+- 修正 :: =alloc_SDE_WA_SLTN= の時点で不正な次数を拒否して =NULL= を返す。
+  =sde_wa_butcher= も、エラーコードを返すように変えた。
+
+** 利用者関数のエラーの無視
+- 問題 :: ベクトル場などの利用者関数の戻り値を、すべて捨てていた。
+- 修正 :: 非0が返されたらそのステップを中止し、=SDE_WA_EVF= を返す。
+
+** ドリフト変換の重複計算
+- 問題 :: =Ito_to_Strt_drift= と =Strt_to_Ito_drift= は、成分 $j$ のループの内側で
+  $V_i$ とその Jacobi 行列を評価していた。そのため、1回の変換で同じものを =dim_y= 回計算していた。
+- 修正 :: $i$ を外側のループにして、それぞれ1回ずつ評価する。結果は丸め誤差の範囲で一致する。
+
+* 型と浮動小数点演算に関するレビューと修正
+** NaN と無限大の検出
+- 問題 :: ライブラリは非有限値をまったく検査していなかった。
+  たとえば CIR や Heston モデルで分散が負になり、ベクトル場の $\sqrt{v}$ が NaN を返すと、
+  =next_SDE_WA= は =SDE_WA_SUCCESS= を返したまま NaN を出力していた。
+  入力 =y= や乱数に NaN や Inf が含まれる場合も、同じように素通りしていた。
+- 修正 :: 新しいエラーコード =SDE_WA_ENONFINITE= (=4=) を導入した。
+  検査の水準は =set_SDE_WA_fp_check()= で選べる。
+
+  | 水準                   | 検査する対象                             |
+  |------------------------+------------------------------------------|
+  | =SDE_WA_FP_CHECK_NONE= | 検査しない(1.0 と同じ挙動)             |
+  | =SDE_WA_FP_CHECK_STEP= | 各ステップの入力と結果(既定)           |
+  | =SDE_WA_FP_CHECK_ALL=  | 上記に加え、利用者関数を評価するたびに   |
+
+  入力として検査するのは、=y=、乱数、刻み幅 =s= である。=STEP= 水準による速度の低下は、
+  quickstart の例で約 1.5% だった。
+- 注意 ::
+  - 検査には =isfinite()= を使う。そのため =-ffast-math= を付けてコンパイルすると
+    検査が働かない。この場合はコンパイル時に警告を出す。
+  - 利用者関数が NaN を内部で握りつぶす場合(例: =y>0 ? sqrt(y) : 0=)には、
+    検査をすり抜ける。次項の規約に従ってほしい。
+
+** 定義域からの逸脱についての規約
+NV や NN は、一般に状態を SDE の定義域内に保たない(たとえば分散の正値性)。
+これはスキーム自体の性質であり、ライブラリの側では判定できない。そこで次の規約を設けた。
+
+#+begin_quote
+ベクトル場は、=y= が定義域の外にあるとき非0を返す。NaN を返したり、値を黙って
+切り詰めたりはしない。
+#+end_quote
+
+非0を返すと、そのステップは =SDE_WA_EVF= として報告される。この規約は
+=sde_wa.h= と README に明記した。
+
+** 乱数入力の型安全性
+- 問題 :: =next_SDE_WA= の乱数入力は =void *rv= である。アルゴリズムによって、
+  =double[d]= (EM)、=RV_NV= (NV)、=double[2d]= (NN) と型が異なる。NV に =double[]= を
+  渡すと、double のビット列を =RV_NV= 内のポインタとして読んでしまう。これは実行時には検出できない。
+- 修正 :: 型付きの関数を追加した。
+
+  #+begin_src c
+  int next_SDE_WA_EM(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                     const double z[]);
+  int next_SDE_WA_NV(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                     const RV_NV *rv);
+  int next_SDE_WA_NN(SDE_WA_SLTN *X, double s, const double y[], double dy[],
+                     const double eta[]);
+  #+end_src
+
+  これらは、=X= を確保したときのアルゴリズムと一致しない呼び出しを =SDE_WA_EINVAL= にする。
+  互換のため =next_SDE_WA= も残した。
+
+** next_SDE_WA の引数
+- 入力 =y= と =rv= を =const= で受け取るようにした。呼び出し側の変更は不要である。
+- =y= と =dy= に同じ配列を渡してもよいことを、仕様として明記した。
+- エラーのときは =dy= を変更しない。
+- NV のコインの値が =Coin_T= でも =Coin_H= でもないときは、=SDE_WA_EINVAL= を返す。
+- =s= が負なら =SDE_WA_EINVAL=、NaN か無限大なら =SDE_WA_ENONFINITE= を返す。
+
+** 解放の順序と次元の変更
+- 問題 :: =free_SDE_WA_SLTN= は =sltn->sde->dim_y= を読んでいた。そのため、
+  =SDE_WA_SYSTEM= を先に解放すると use-after-free になった(AddressSanitizer で確認)。
+  また、=alloc_SDE_WA_SLTN= の後で =dim_y= や =dim_BM= を変えると、作業用配列があふれた。
+- 修正 :: 確保時に次元を =SDE_WA_SLTN= にコピーし、ライブラリ内部ではそれを使う。
+  ステップごとに =SDE_WA_SYSTEM= の次元と一致するかを確かめ、一致しなければ
+  =SDE_WA_EINVAL= を返す。
+
+** Runge--Kutta 法の途中でのエラー
+段の評価でエラーが起きたら、直ちに return するようにした。従来は、残りの段の算術演算を
+未初期化の配列の上で続けていた。
+
+** その他
+- 1.0 の =sde_wa_errno.h= は =<errno.h>= と =<stdio.h>= を include していた。
+  互換のため、どちらも残してある。
+- =SDE_WA_SLTN= は作業用配列を持つので、スレッドごとに別のものを使う必要がある。このことを明記した。
+- 静的検査で警告はなかった。使ったのは gcc の =-Wconversion -Wsign-conversion
+  -Wdouble-promotion -Wfloat-equal -Wcast-qual= と、=clang --analyze= である。
+  ライブラリ内の除算はすべて定数によるもので、ゼロ除算は起こらない。
+
+* API の追加(互換を保つもの)
+- 説明的な列挙定数名を追加した:=ITO_SDE=, =STR_SDE=, =Euler_Maruyama=,
+  =Ninomiya_Victoir=, =Ninomiya_Ninomiya=, =Coin_T=, =Coin_H=。
+  1.0 の名前(=ITO=, =STR=, =E_M=, =N_V=, =N_N=, =T=, =H=)も引き続き使える。
+  1文字の =T=, =H= が利用者の識別子と衝突する場合は、include の前に
+  =SDE_WA_NO_LEGACY_NAMES= を定義すれば旧名を無効にできる。
+- 関数ポインタの型 =SDE_WA_VF=, =SDE_WA_JACOBIAN=, =SDE_WA_EXP_V= を追加した。
+- =extern "C"= ガードと、バージョンマクロ =SDE_WA_VERSION_*= を追加した。
+- エラーコード =SDE_WA_EINVAL= (2), =SDE_WA_EVF= (3), =SDE_WA_ENONFINITE= (4) を追加した。
+
+* テスト
+** 弱収束の次数(決定的テスト)
+=tests/test_weak_order.c= は、非可換なベクトル場をもつアフィン SDE
+\[
+  dX_t = (a + bX_t)\,dt + (e + cX_t)\,dB_t, \qquad be \neq ac,
+\]
+について、$E[X_T^4]$ をモーメント方程式から得た厳密値と比べる。
+
+各正規乱数は3点 Gauss--Hermite 則($\pm\sqrt{3}$ に重み $1/6$、$0$ に重み $2/3$)で
+置き換える。これは5次までのモーメントを一致させるので、全経路を列挙すればスキームの
+期待値が厳密に計算できる。したがって誤差は決定的に定まる。2つの刻み幅の誤差から、次数を推定する。
+
+| スキーム | 形式             | RK  | 推定した次数 |
+|----------+------------------+-----+--------------|
+| EM       | 伊藤 / Str.      | --  |         0.99 |
+| NV       | 伊藤 / Str.      | 5   |         1.96 |
+| NV       | Str.             | 7   |         1.96 |
+| NN       | 伊藤             | 5   |         1.93 |
+| NN       | Str.             | 7   |         1.93 |
+
+このテストの結果は 2014 年版のライブラリと全桁一致する。
+
+** API テスト
+=tests/test_api.c= は、次の項目を検査する。
+- 引数の検査
+- 関数が未設定の場合
+- 利用者関数のエラーの伝達
+- NaN/Inf の検出とその各水準
+- 型付き関数による不一致の検出
+- =y == dy= の許容
+- 次元の変更の検出
+- 解放の順序に依存しないこと
+- 旧名が使えること
+
+** CI
+GitHub Actions で次を実行する。
+- Linux(gcc/clang)と macOS(clang)での CMake ビルド、テスト、サンプルの実行
+- Makefile でのテスト
+- AddressSanitizer/UndefinedBehaviorSanitizer 付きでのテスト
+
+* 1.0 からの移行
+- 1.0 のプログラムは、そのまま動く。
+- 次の対応を推奨する。
+  1. =next_SDE_WA= の戻り値を検査する。特に =SDE_WA_ENONFINITE= に注意する。
+  2. 型付きの =next_SDE_WA_EM/NV/NN= を使う。
+  3. 定義域外では、ベクトル場が非0を返すようにする。
+- 1.0 と同じく NaN を素通りさせたい場合は、次のようにする。
+  #+begin_src c
+  set_SDE_WA_fp_check(sl, SDE_WA_FP_CHECK_NONE);
+  #+end_src
