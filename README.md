@@ -134,6 +134,10 @@ you use and the library itself; see [`CITATION.cff`](CITATION.cff).
 
 Copyright (C) 2011–2026 Mariko Ninomiya and Syoiti Ninomiya.
 
-SDE_WA is free software, distributed under the
+The code (the library, tests, examples, and the example programs in
+`doc/manual`) is free software, distributed under the
 [GNU Lesser General Public License, version 2.1](LICENSE) only
-(SPDX: `LGPL-2.1-only`).
+(SPDX: `LGPL-2.1-only`). The text and figures of the manual and other
+documents in `doc/` are licensed under
+[CC BY 4.0](LICENSES/CC-BY-4.0.txt); see
+[`doc/manual/LICENSE.md`](doc/manual/LICENSE.md) and [`REUSE.toml`](REUSE.toml).

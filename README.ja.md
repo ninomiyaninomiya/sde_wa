@@ -91,5 +91,8 @@ make check      # テストを実行
 
 Copyright (C) 2011–2026 Mariko Ninomiya and Syoiti Ninomiya.
 
-[GNU Lesser General Public License version 2.1](LICENSE) のみ
-(SPDX: `LGPL-2.1-only`)の下で配布します。
+コード(ライブラリ、テスト、サンプル、`doc/manual` のサンプルプログラム)は
+[GNU Lesser General Public License version 2.1](LICENSE) のみ(SPDX: `LGPL-2.1-only`)
+の下で配布します。マニュアルなど `doc/` の文書の本文と図は
+[CC BY 4.0](LICENSES/CC-BY-4.0.txt) で配布します。詳しくは
+[`doc/manual/LICENSE.md`](doc/manual/LICENSE.md) と [`REUSE.toml`](REUSE.toml) を見てください。
