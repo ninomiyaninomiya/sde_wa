@@ -43,3 +43,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make check CC=gcc CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: fsfe/reuse-action@v5
