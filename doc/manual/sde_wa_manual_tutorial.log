@@ -1,0 +1,806 @@
+This is pTeX, Version 3.141592-p3.1.10 (sjis) (Web2C 7.5.4) (format=platex 2009.8.28)  29 NOV 2011 20:05
+**sde_wa_manual_tutorial.tex
+(./sde_wa_manual_tutorial.tex
+pLaTeX2e <2006/11/10>+0 (based on LaTeX2e <2003/12/01> patch level 0)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2004/02/16 v1.4f Standard LaTeX document class
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/base/size12.clo
+File: size12.clo 2004/02/16 v1.4f Standard LaTeX file (size option)
+)
+\c@part=\count81
+\c@section=\count82
+\c@subsection=\count83
+\c@subsubsection=\count84
+\c@paragraph=\count85
+\c@subparagraph=\count86
+\c@figure=\count87
+\c@table=\count88
+\abovecaptionskip=\skip41
+\belowcaptionskip=\skip42
+\bibindent=\dimen118
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2000/07/18 v2.13 AMS math features
+\@mathmargin=\skip43
+
+For additional information on amsmath, use the `?' option.
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsmath/amstext.sty
+Package: amstext 2000/06/29 v2.01
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0
+\@emptytoks=\toks15
+\ex@=\dimen119
+))
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d
+\pmbraise@=\dimen120
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsmath/amsopn.sty
+Package: amsopn 1999/12/14 v2.01 operator names
+)
+\inf@bad=\count89
+LaTeX Info: Redefining \frac on input line 211.
+\uproot@=\count90
+\leftroot@=\count91
+LaTeX Info: Redefining \overline on input line 307.
+\classnum@=\count92
+\DOTSCASE@=\count93
+LaTeX Info: Redefining \ldots on input line 379.
+LaTeX Info: Redefining \dots on input line 382.
+LaTeX Info: Redefining \cdots on input line 467.
+\Mathstrutbox@=\box41
+\strutbox@=\box42
+\big@size=\dimen121
+LaTeX Font Info:    Redeclaring font encoding OML on input line 567.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 568.
+\macc@depth=\count94
+\c@MaxMatrixCols=\count95
+\dotsspace@=\muskip10
+\c@parentequation=\count96
+\dspbrk@lvl=\count97
+\tag@help=\toks16
+\row@=\count98
+\column@=\count99
+\maxfields@=\count100
+\andhelp@=\toks17
+\eqnshift@=\dimen122
+\alignsep@=\dimen123
+\tagshift@=\dimen124
+\tagwidth@=\dimen125
+\totwidth@=\dimen126
+\lineht@=\dimen127
+\@envbody=\toks18
+\multlinegap=\skip44
+\multlinetaggap=\skip45
+\mathdisplay@stack=\toks19
+LaTeX Info: Redefining \[ on input line 2666.
+LaTeX Info: Redefining \] on input line 2667.
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/tools/bm.sty
+Package: bm 2004/02/26 v1.1c Bold Symbol Support (DPC/FMi)
+\symboldoperators=\mathgroup4
+\symboldletters=\mathgroup5
+\symboldsymbols=\mathgroup6
+LaTeX Font Info:    Redeclaring math alphabet \mathbf on input line 137.
+LaTeX Info: Redefining \bm on input line 203.
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2001/10/25 v2.2f
+\symAMSa=\mathgroup7
+\symAMSb=\mathgroup8
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 132.
+) (/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsfonts/amssymb.sty
+Package: amssymb 2002/01/22 v2.2d
+) (/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsmath/amscd.sty
+Package: amscd 1999/11/29 v1.2d
+\athelp@=\toks20
+\minaw@=\dimen128
+\bigaw@=\dimen129
+\minCDarrowwidth=\dimen130
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/tools/enumerate.sty
+Package: enumerate 1999/03/05 v3.00 enumerate extensions (DPC)
+\@enLab=\toks21
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/stmaryrd/stmaryrd.sty
+Package: stmaryrd 1994/03/03 St Mary's Road symbol package
+\symstmry=\mathgroup9
+LaTeX Font Info:    Overwriting symbol font `stmry' in version `bold'
+(Font)                  U/stmry/m/n --> U/stmry/b/n on input line 89.
+) (/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/graphicx.st
+y
+Package: graphicx 1999/02/16 v1.0f Enhanced LaTeX Graphics (DPC,SPQR)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 1999/03/16 v1.13 key=value parser (DPC)
+\KV@toks@=\toks22
+)
+(/Applications/pTeX.app/teTeX/share/texmf/tex/latex/graphics/dvipdfmx-contrib-l
+atex/graphics.sty
+Package: graphics 2001/07/07 v1.0n Standard LaTeX Graphics (DPC,SPQR)
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 1999/03/16 v1.09 sin cos tan (DPC)
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/graphics.cfg
+File: graphics.cfg 2005/02/03 v1.3 graphics configuration of teTeX/TeXLive
+)
+Package graphics Info: Driver file: dvips.def on input line 81.
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/dvips.def
+File: dvips.def 1999/02/16 v3.0i Driver-dependant file (DPC,SPQR)
+))
+\Gin@req@height=\dimen131
+\Gin@req@width=\dimen132
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/tools/theorem.sty
+Package: theorem 1995/11/23 v2.2c Theorem extension package (FMi)
+\theorem@style=\toks23
+\theorem@bodyfont=\toks24
+\theorempreskipamount=\skip46
+\theorempostskipamount=\skip47
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/tools/thp.sty
+File: thp.sty 1995/11/23 v2.2c Theorem extension package (FMi)
+))
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/moreverb/moreverb.sty
+Package: moreverb 1997/12/07 v2.2d.2 `more' verbatim facilities
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/tools/verbatim.sty
+Package: verbatim 2003/08/22 v1.5q LaTeX2e package for verbatim enhancements
+\every@verbatim=\toks25
+\verbatim@line=\toks26
+\verbatim@in@stream=\read1
+)
+\verbatim@out=\write3
+\tab@position=\count101
+\tab@size=\count102
+\listing@line=\count103
+)
+(/Applications/pTeX.app/teTeX/share/texmf/ptex/platex/base/ascmac.sty
+(/Applications/pTeX.app/teTeX/share/texmf/ptex/platex/base/tascmac.sty
+\@savetbaselineshift=\dimen133
+\@saveybaselineshift=\dimen134
+\scb@x=\box43
+\scscb@x=\box44
+\@bw=\dimen135
+\@nbox=\box45
+\@nbody=\box46
+\@scw=\dimen136
+\@itemh=\dimen137
+\@iboxpos=\toks27
+\@iboxstr=\box47
+\@bwsp=\box48
+\@@bwsp=\box49
+\@bcal=\count104
+\shaderule=\dimen138
+))
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/carlisle/colortbl.sty
+Package: colortbl 2001/02/13 v0.1j Color table columns (DPC)
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/tools/array.sty
+Package: array 2003/12/17 v2.4a Tabular extension package (FMi)
+\col@sep=\dimen139
+\extrarowheight=\dimen140
+\NC@list=\toks28
+\extratabsurround=\skip48
+\backup@length=\skip49
+)
+(/Applications/pTeX.app/teTeX/share/texmf/tex/latex/graphics/dvipdfmx-contrib-l
+atex/color.sty
+Package: color 1999/02/16 v1.0i Standard LaTeX Color (DPC)
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/color.cfg
+File: color.cfg 2005/02/03 v1.3 color configuration of teTeX/TeXLive
+)
+Package color Info: Driver file: dvips.def on input line 126.
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/graphics/dvipsnam.def
+File: dvipsnam.def 1999/02/16 v3.0i Driver-dependant file (DPC,SPQR)
+))
+\everycr=\toks29
+\minrowclearance=\skip50
+)
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/listings/listings.sty
+\lst@mode=\count105
+\lst@gtempboxa=\box50
+\lst@token=\toks30
+\lst@length=\count106
+\lst@currlwidth=\dimen141
+\lst@column=\count107
+\lst@pos=\count108
+\lst@lostspace=\dimen142
+\lst@width=\dimen143
+\lst@newlines=\count109
+\lst@lineno=\count110
+\c@lstlisting=\count111
+\lst@maxwidth=\dimen144
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/listings/lstpatch.sty
+File: lstpatch.sty 2004/10/17 1.3b (Carsten Heinz)
+) (/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/listings/lstmisc.sty
+File: lstmisc.sty 2004/09/07 1.3 (Carsten Heinz)
+\c@lstnumber=\count112
+\lst@skipnumbers=\count113
+\lst@framebox=\box51
+) (/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/listings/listings.cf
+g
+File: listings.cfg 2004/09/05 1.3 listings configuration
+))
+Package: listings 2004/10/17 1.3b (Carsten Heinz)
+\c@notation=\count114
+\c@remark=\count115
+ (./sde_wa_manual_tutorial.aux)
+\openout1 = `sde_wa_manual_tutorial.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for JY1/mc/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Checking defaults for JT1/mc/m/n on input line 30.
+LaTeX Font Info:    ... okay on input line 30.
+LaTeX Font Info:    Try loading font information for U+msa on input line 43.
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2002/01/19 v2.2g AMS font definitions
+)
+LaTeX Font Info:    Try loading font information for U+msb on input line 43.
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2002/01/19 v2.2g AMS font definitions
+)
+LaTeX Font Info:    Try loading font information for U+stmry on input line 43.
+
+(/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/stmaryrd/ustmry.fd)
+[1
+
+]
+LaTeX Font Info:    Font shape `JT1/mc/bx/n' in size <17.28> not available
+(Font)              Font shape `JT1/gt/m/n' tried instead on input line 46.
+LaTeX Font Info:    Font shape `JY1/mc/bx/n' in size <17.28> not available
+(Font)              Font shape `JY1/gt/m/n' tried instead on input line 46.
+
+Overfull \hbox (6.65237pt too wide) in paragraph at lines 53--59
+\OT1/cmr/m/n/12 for $\OML/cmm/m/it/12 j \OT1/cmr/m/n/12 = 1\OML/cmm/m/it/12 ; [
+] ; N$ \OT1/cmr/m/n/12 where $\OML/cmm/m/it/12 V[] \OMS/cmsy/m/n/12 2 \OML/cmm/
+m/it/12 C[]\OT1/cmr/m/n/12 (\U/msb/m/n/12 R[]\OT1/cmr/m/n/12 ; \U/msb/m/n/12 R[
+]\OT1/cmr/m/n/12 )$, $(\OML/cmm/m/it/12 B[]\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 t\
+OT1/cmr/m/n/12 )\OML/cmm/m/it/12 ; [] ; B[]\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 t\
+OT1/cmr/m/n/12 ))$ is a $\OML/cmm/m/it/12 d$\OT1/cmr/m/n/12 -dimensional
+ []
+
+LaTeX Font Info:    Font shape `JT1/mc/bx/n' in size <14.4> not available
+(Font)              Font shape `JT1/gt/m/n' tried instead on input line 99.
+LaTeX Font Info:    Font shape `JY1/mc/bx/n' in size <14.4> not available
+(Font)              Font shape `JY1/gt/m/n' tried instead on input line 99.
+
+Overfull \hbox (21.86118pt too wide) in paragraph at lines 99--99
+[]\OT1/cmr/bx/n/14.4 Simulation schemes : Euler--Maruyama and Kusuoka--
+ []
+
+
+LaTeX Font Warning: Font shape `JT1/mc/m/it' undefined
+(Font)              using `JT1/mc/m/n' instead on input line 102.
+
+
+LaTeX Font Warning: Font shape `JY1/mc/m/it' undefined
+(Font)              using `JY1/mc/m/n' instead on input line 102.
+
+LaTeX Font Info:    Font shape `JT1/mc/bx/n' in size <12> not available
+(Font)              Font shape `JT1/gt/m/n' tried instead on input line 103.
+LaTeX Font Info:    Font shape `JY1/mc/bx/n' in size <12> not available
+(Font)              Font shape `JY1/gt/m/n' tried instead on input line 103.
+[2]
+LaTeX Font Info:    Try loading font information for OMS+cmr on input line 151.
+
+ (/Applications/pTeX.app/teTeX/share/texmf-dist/tex/latex/base/omscmr.fd
+File: omscmr.fd 1999/05/25 v2.5h Standard LaTeX font definitions
+)
+LaTeX Font Info:    Font shape `OMS/cmr/m/n' in size <12> not available
+(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 151.
+
+[3]
+
+LaTeX Font Warning: Command \small invalid in math mode on input line 180.
+
+
+LaTeX Font Warning: Command \small invalid in math mode on input line 180.
+
+
+Overfull \hbox (55.77014pt too wide) in paragraph at lines 181--181
+[] 
+ []
+
+
+Overfull \hbox (29.3747pt too wide) detected at line 181
+[]
+ []
+
+
+LaTeX Font Warning: Command \small invalid in math mode on input line 202.
+
+
+Overfull \hbox (72.87955pt too wide) detected at line 209
+\OML/cmm/m/it/12 F [] \OT1/cmr/m/n/12 = [] [] [] [] \OML/cmm/m/it/12 y
+ []
+
+
+Overfull \hbox (4.23485pt too wide) in paragraph at lines 228--233
+$[]\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 W\OT1/cmr/m/n/12 )\OMS/cmsy/m/n/12 ^^A$ \O
+T1/cmr/m/n/12 is ap-prox-i-mated by nu-mer-i-cal in-te-gra-tion (the Runge--Kut
+ta method)
+ []
+
+[4] [5]
+Overfull \hbox (3.21762pt too wide) in paragraph at lines 279--282
+[]\OT1/cmtt/m/n/12 int (**V)(const double y[], double dy[], void *params); 
+ []
+
+
+Overfull \hbox (13.83862pt too wide) in paragraph at lines 282--288
+[]\OT1/cmtt/m/n/12 int (**drift[]corrector)(const double y[], double *dVdy[], 
+ []
+
+
+Overfull \hbox (30.63463pt too wide) in paragraph at lines 288--293
+[]\OT1/cmtt/m/n/12 int (**exp[]sV)(double s, const double y[], double exp[]sVy[
+], 
+ []
+
+
+Overfull \hbox (18.55298pt too wide) in paragraph at lines 344--358
+ [] 
+ []
+
+[6] [7]
+Overfull \hbox (19.44171pt too wide) in paragraph at lines 429--432
+[]\OT1/cmr/m/n/12 ----- a pointer to an ar-ray of pa-ram-e-ters set to \OT1/cmt
+t/m/n/12 params \OT1/cmr/m/n/12 in \OT1/cmtt/m/n/12 SDE[]WA[]SYSTEM 
+ []
+
+
+Overfull \hbox (1.96416pt too wide) in paragraph at lines 433--438
+[] \OT1/cmtt/m/n/12 (enum ALG alg, int mth[]is, SDE[]WA[]SYSTEM *sde) 
+ []
+
+[8]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+[9] [10]
+Overfull \hbox (2.04779pt too wide) in paragraph at lines 539--539
+[]\OT1/cmr/bx/n/17.28 Procedure of pro-gram-ming for one-step cal-
+ []
+
+[11]
+Overfull \hbox (1.13206pt too wide) in paragraph at lines 599--600
+[]\OT1/cmr/m/n/12 the SDE's drift term dif-fers de-pend-ing on the form (Ito or
+ Stratonovich). 
+ []
+
+[12] [13] [14] [15]
+Overfull \hbox (42.67012pt too wide) detected at line 797
+[]\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 y\OT1/cmr/m/n/12 ) = [] \OML/cmm/m/it/12 ; 
+[]\OT1/cmr/m/n/12 (\OML/cmm/m/it/12 y\OT1/cmr/m/n/12 ) = [] \OML/cmm/m/it/12 :
+ []
+
+[16] [17] [18] [19]
+Overfull \hbox (27.48323pt too wide) in paragraph at lines 997--1003
+\OT1/cmr/m/it/12 If we de-fine the SDE sys-tem in Stratonovich form, then Ito--
+Stratonovich
+ []
+
+[20]
+Overfull \hbox (26.57571pt too wide) detected at line 1018
+[] [] [] \OT1/cmr/m/n/12 = [] \OML/cmm/m/it/12 ;
+ []
+
+
+Overfull \hbox (12.49954pt too wide) in paragraph at lines 1038--1038
+[][]                   \OT1/cmtt/m/n/12 *pparams->beta*pparams->beta/4.0[] 
+ []
+
+
+Overfull \hbox (12.49954pt too wide) in paragraph at lines 1042--1042
+[][]                            \OT1/cmtt/m/n/12 /(2.0*pparams->alpha));[] 
+ []
+
+[21] [22] [23] [24] [25]
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 1149--1149
+[]\OT1/cmtt/m/n/12 int next_SDE_WA(SDE_WA_SLTN *X, double s, double y[], double
+ dy[], void *rv);[] 
+ []
+
+
+Overfull \hbox (11.34987pt too wide) in paragraph at lines 1178--1178
+[][]   \OT1/cmtt/m/n/12 /* xR[0]:initial xR[1]:destination(n/2 partitions)*/[] 
+
+ []
+
+
+Overfull \hbox (5.17487pt too wide) in paragraph at lines 1183--1183
+[][]     \OT1/cmtt/m/n/12 x[i]=(double *)malloc(sizeof(double)*sde->dim_y);[] 
+ []
+
+
+Overfull \hbox (11.34987pt too wide) in paragraph at lines 1187--1187
+[][]     \OT1/cmtt/m/n/12 xR[i]=(double *)malloc(sizeof(double)*sde->dim_y);[] 
+
+ []
+
+[26]
+Overfull \hbox (11.34987pt too wide) in paragraph at lines 1235--1235
+[][]                                     \OT1/cmtt/m/n/12 *(sde->dim_BM+1));[] 
+
+ []
+
+
+Overfull \hbox (5.17487pt too wide) in paragraph at lines 1239--1239
+[][]                                    \OT1/cmtt/m/n/12 *(sde->dim_BM+1));[] 
+ []
+
+[27]
+Overfull \hbox (11.34987pt too wide) in paragraph at lines 1252--1252
+[][]     \OT1/cmtt/m/n/12 sp=(double *)malloc(sizeof(double)*sde->dim_BM*2);[] 
+
+ []
+
+[28] [29] [30]
+Overfull \vbox (8.14998pt too high) has occurred while \output is active []
+
+
+[31]
+Overfull \vbox (24.53331pt too high) has occurred while \output is active []
+
+
+[32]
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1409--1409
+[][]       \OT1/cmtt/m/n/12 for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n
+;[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1429--1429
+[][]       \OT1/cmtt/m/n/12 sum+=rom_weight1*asian_heston_call_payoff(x[0][2],K
+)[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1430--1430
+[][]         \OT1/cmtt/m/n/12 -rom_weight2*asian_heston_call_payoff(xR[0][2],K)
+;[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1444--1444
+[][]       \OT1/cmtt/m/n/12 for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n
+;[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1464--1464
+[][]       \OT1/cmtt/m/n/12 sum+=rom_weight1*asian_heston_call_payoff(x[0][2],K
+)[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1465--1465
+[][]         \OT1/cmtt/m/n/12 -rom_weight2*asian_heston_call_payoff(xR[0][2],K)
+;[] 
+ []
+
+[33]
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1479--1479
+[][]       \OT1/cmtt/m/n/12 for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n
+;[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1499--1499
+[][]       \OT1/cmtt/m/n/12 sum+=rom_weight1*asian_heston_call_payoff(x[0][2],K
+)[] 
+ []
+
+
+Overfull \hbox (6.67519pt too wide) in paragraph at lines 1500--1500
+[][]         \OT1/cmtt/m/n/12 -rom_weight2*asian_heston_call_payoff(xR[0][2],K)
+;[] 
+ []
+
+[34] [35] [36] [37] [38]
+Overfull \hbox (18.28656pt too wide) detected at line 1601
+\OML/cmm/m/it/12 V[] [] \OT1/cmr/m/n/12 = [] \OML/cmm/m/it/12 ;  V[] [] \OT1/cm
+r/m/n/12 = [] \OML/cmm/m/it/12 ;  V[] [] \OT1/cmr/m/n/12 = [] \OML/cmm/m/it/12 
+:
+ []
+
+[39] [40] [41]
+Overfull \hbox (28.398pt too wide) in paragraph at lines 1771--1774
+\OT1/cmr/m/n/12 For these so-lu-tions, we de-fine \OT1/cmtt/m/n/12 exp[]sa[]sVy
+[]0\OT1/cmr/m/n/12 , \OT1/cmtt/m/n/12 exp[]sa[]sVy[]1\OT1/cmr/m/n/12 , and \OT1
+/cmtt/m/n/12 exp[]sa[]sVy[]2
+ []
+
+[42] [43] [44] [45] [46]
+Overfull \hbox (0.88179pt too wide) in paragraph at lines 1899--1902
+\OT1/cmtt/m/n/12 dy[]\OT1/cmr/m/n/12 , and \OT1/cmtt/m/n/12 void *sp \OT1/cmr/m
+/n/12 (or \OT1/cmtt/m/n/12 RV[]NV sp\OT1/cmr/m/n/12 ) which are to be ar-gu-men
+ts of \OT1/cmtt/m/n/12 next[]SDE[]WA\OT1/cmr/m/n/12 . 
+ []
+
+
+Overfull \hbox (11.34987pt too wide) in paragraph at lines 1918--1918
+[][]      \OT1/cmtt/m/n/12 x[i]=(double *)malloc(sizeof(double)*sde->dim_y);[] 
+
+ []
+
+
+Overfull \hbox (5.17487pt too wide) in paragraph at lines 1954--1954
+[][]        \OT1/cmtt/m/n/12 =(double *)malloc(sizeof(double)*sde->dim_BM);[] 
+ []
+
+[47]
+Overfull \hbox (11.34987pt too wide) in paragraph at lines 1974--1974
+[][]     \OT1/cmtt/m/n/12 sp=(double *)malloc(sizeof(double)*2*sde->dim_BM);[] 
+
+ []
+
+[48] [49] [50] [51] [52] [53] [54]
+Overfull \hbox (381.87538pt too wide) in paragraph at lines 2123--2123
+[][]  \OT1/cmtt/m/n/12 * $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual
+/sde_wa_manual_programs/RCS/sde_wa_manual_program_ah_system.h,v $[] 
+ []
+
+[55]
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2123--2123
+[][] \OT1/cmtt/m/n/12 int diff_ah_V_1(const double y[], double *dVdy[], void *p
+arams);[] 
+ []
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2123--2123
+[][] \OT1/cmtt/m/n/12 int diff_ah_V_2(const double y[], double *dVdy[], void *p
+arams);[] 
+ []
+
+[56]
+Overfull \hbox (381.87538pt too wide) in paragraph at lines 2126--2126
+[][]  \OT1/cmtt/m/n/12 * $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual
+/sde_wa_manual_programs/RCS/sde_wa_manual_program_ah_system.c,v $[] 
+ []
+
+
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 dy[0]=y[0]*(pparams->mu-y[1]/2-pparams->rho*pparams->be
+ta/4);[] 
+ []
+
+
+Overfull \hbox (91.65024pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 dy[1]=pparams->alpha*(pparams->theta-y[1])-pparams->bet
+a*pparams->beta/4;[] 
+ []
+
+[57]
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 dy[1]=(pparams->beta)*sqrt((1.0-(pparams->rho)*(pparams
+->rho))*y[1]);[] 
+ []
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2126--2126
+[][] \OT1/cmtt/m/n/12 int diff_ah_V_1(const double y[], double *dVdy[], void *p
+arams){[] 
+ []
+
+[58]
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2126--2126
+[][] \OT1/cmtt/m/n/12 int diff_ah_V_2(const double y[], double *dVdy[], void *p
+arams){[] 
+ []
+
+
+Overfull \hbox (48.42522pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 J=pparams->theta-pparams->beta*pparams->beta/(4.0*ppara
+ms->alpha);[] 
+ []
+
+
+Overfull \hbox (60.77522pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 A=pparams->mu-pparams->rho*pparams->beta*pparams->beta/
+4.0-y[1]/2.0;[] 
+ []
+
+[59]
+Overfull \hbox (141.05026pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 dy[0]=y[0]*exp((pparams->mu-pparams->rho*pparams->beta*
+pparams->beta/4.0-J/2.0)*s[] 
+ []
+
+
+Overfull \hbox (110.17525pt too wide) in paragraph at lines 2126--2126
+[][]                  \OT1/cmtt/m/n/12 +(y[1]-J)*(exp(-pparams->alpha*s)-1.0)/(
+2.0*pparams->alpha));[] 
+ []
+
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 dy[0]=y[0]*exp(s*sqrt(y[1])+pparams->rho*pparams->beta*
+s*s/4.0);[] 
+ []
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 2126--2126
+[][]   \OT1/cmtt/m/n/12 dy[1]=(s*pparams->beta*sqrt(1-pparams->rho*pparams->rho
+)/2.0[] 
+ []
+
+[60] [61]
+Overfull \hbox (357.17537pt too wide) in paragraph at lines 2129--2129
+[][]  \OT1/cmtt/m/n/12 * $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual
+/sde_wa_manual_programs/RCS/sde_wa_manual_program_ah_nn.c,v $[] 
+ []
+
+
+Overfull \hbox (5.2002pt too wide) in paragraph at lines 2129--2129
+[][]   \OT1/cmtt/m/n/12 double theta = 0.09;      /** theta of the heston model
+ **/[] 
+ []
+
+[62] [63]
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2129--2129
+[][]     \OT1/cmtt/m/n/12 u_seq1=(double *)malloc(sizeof(double)*(n+n/2)*sde->d
+im_BM*2);[] 
+ []
+
+
+Overfull \hbox (36.07521pt too wide) in paragraph at lines 2129--2129
+[][]     \OT1/cmtt/m/n/12 n_seq1=(double *)malloc(sizeof(double)*(n+n/2)*sde->d
+im_BM*2);[] 
+ []
+
+
+Overfull \hbox (79.30023pt too wide) in paragraph at lines 2129--2129
+[][]     \OT1/cmtt/m/n/12 for (i=0; i<2; i++) x[i]=(double *)malloc(sizeof(doub
+le)*sde->dim_y);[] 
+ []
+
+
+Overfull \hbox (85.47523pt too wide) in paragraph at lines 2129--2129
+[][]     \OT1/cmtt/m/n/12 for (i=0; i<2; i++) xR[i]=(double *)malloc(sizeof(dou
+ble)*sde->dim_y);[] 
+ []
+
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 2129--2129
+[][]         \OT1/cmtt/m/n/12 n_seq1[k] = sqrt(-2.0*log(u_seq1[k]))*cos(2.0*M_P
+Il*u_seq2[k]);[] 
+ []
+
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 2129--2129
+[][]         \OT1/cmtt/m/n/12 n_seq2[k] = sqrt(-2.0*log(u_seq1[k]))*sin(2.0*M_P
+Il*u_seq2[k]);[] 
+ []
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2129--2129
+[][]       \OT1/cmtt/m/n/12 for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k< n
+; k++){[] 
+ []
+
+[64]
+Overfull \hbox (54.60022pt too wide) in paragraph at lines 2129--2129
+[][]       \OT1/cmtt/m/n/12 for (xR[0][0]=x0, xR[0][1]=x1, xR[0][2]=0.0, k=0; k
+< n/2; k++){[] 
+ []
+
+[65]
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 2129--2129
+[][]         \OT1/cmtt/m/n/12 i-=1; neg_except_flag=0; neg_event_counter++; con
+tinue;[] 
+ []
+
+[66]
+Overfull \hbox (381.87538pt too wide) in paragraph at lines 2134--2134
+[][]  \OT1/cmtt/m/n/12 * $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual
+/sde_wa_manual_programs/RCS/sde_wa_manual_program_sa_system.h,v $[] 
+ []
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2134--2134
+[][] \OT1/cmtt/m/n/12 int diff_sa_V_1(const double y[], double *dVdy[], void *p
+arams);[] 
+ []
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2134--2134
+[][] \OT1/cmtt/m/n/12 int diff_sa_V_2(const double y[], double *dVdy[], void *p
+arams);[] 
+ []
+
+[67] [68]
+Overfull \hbox (381.87538pt too wide) in paragraph at lines 2137--2137
+[][]  \OT1/cmtt/m/n/12 * $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual
+/sde_wa_manual_programs/RCS/sde_wa_manual_program_sa_system.c,v $[] 
+ []
+
+[69]
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2137--2137
+[][] \OT1/cmtt/m/n/12 int diff_sa_V_1(const double y[], double *dVdy[], void *p
+arams){[] 
+ []
+
+
+Overfull \hbox (23.7252pt too wide) in paragraph at lines 2137--2137
+[][] \OT1/cmtt/m/n/12 int diff_sa_V_2(const double y[], double *dVdy[], void *p
+arams){[] 
+ []
+
+[70] [71]
+Overfull \hbox (357.17537pt too wide) in paragraph at lines 2140--2140
+[][]  \OT1/cmtt/m/n/12 * $Source: /Users/mariko/lib/source/sde_wa/sde_wa_manual
+/sde_wa_manual_programs/RCS/sde_wa_manual_program_sa_nv.c,v $[] 
+ []
+
+[72]
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 2140--2140
+[][]     \OT1/cmtt/m/n/12 u_seq1=(double *)malloc(sizeof(double)*n*(sde->dim_BM
++1));[] 
+ []
+
+
+Overfull \hbox (11.3752pt too wide) in paragraph at lines 2140--2140
+[][]     \OT1/cmtt/m/n/12 n_seq1=(double *)malloc(sizeof(double)*n*(sde->dim_BM
++1));[] 
+ []
+
+
+Overfull \hbox (79.30023pt too wide) in paragraph at lines 2140--2140
+[][]     \OT1/cmtt/m/n/12 for (i=0; i<2; i++) x[i]=(double *)malloc(sizeof(doub
+le)*sde->dim_y);[] 
+ []
+
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 2140--2140
+[][]         \OT1/cmtt/m/n/12 n_seq1[k] = sqrt(-2.0*log(u_seq1[k]))*cos(2.0*M_P
+Il*u_seq2[k]);[] 
+ []
+
+
+Overfull \hbox (66.95023pt too wide) in paragraph at lines 2140--2140
+[][]         \OT1/cmtt/m/n/12 n_seq2[k] = sqrt(-2.0*log(u_seq1[k]))*sin(2.0*M_P
+Il*u_seq2[k]);[] 
+ []
+
+[73]
+Overfull \hbox (17.5502pt too wide) in paragraph at lines 2140--2140
+[][]       \OT1/cmtt/m/n/12 for (x[0][0]=x0, x[0][1]=x1, x[0][2]=0.0, k=0; k<n;
+ k++){[] 
+ []
+
+[74] (./sde_wa_manual_tutorial.aux)
+
+LaTeX Font Warning: Some font shapes were not available, defaults substituted.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 3471 strings out of 94681
+ 47108 string characters out of 1174652
+ 108427 words of memory out of 1500000
+ 6672 multiletter control sequences out of 10000+50000
+ 34052 words of font info for 135 fonts, out of 1200000 for 2000
+ 566 hyphenation exceptions out of 8191
+ 34i,25n,42p,239b,742s stack positions out of 5000i,500n,6000p,200000b,5000s
+
+Output written on sde_wa_manual_tutorial.dvi (74 pages, 147224 bytes).

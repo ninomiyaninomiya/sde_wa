@@ -1,0 +1,1149 @@
+\documentclass[12pt]{report}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amstext}
+\usepackage{amscd}
+\usepackage{enumerate}
+%\usepackage{stmaryrd}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{moreverb}
+\usepackage{pxfonts}
+\usepackage{makeidx}
+\usepackage{ascmac}
+\usepackage{colortbl}
+
+\newcommand{\card}{\mbox{\rm{card}}}
+\newcommand{\grad}{\mbox{\rm{grad}}}
+\newcommand{\bhline}[1]{\noalign{\hrule height #1}}
+\newcommand{\bvline}[1]{\vrule width #1}
+
+\def\MC{{\rm MC}}
+\def\QMC{{\rm QMC}}
+\def\EMn#1#2{#1^{({\rm EM}),#2}}
+%\def\EMn#1{#1^{({\rm EM})}}
+\def\NN#1#2{#1^{({\rm NN}), #2}}
+\def\NV#1#2{#1^{({\rm NV}), #2}}
+
+\newtheorem{notation}{Notation}
+\newtheorem{remark}{Remark}
+\newtheorem{theorem}{Theorem}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\makeindex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\title{Manual for SDE Weak Approximation Library (version 1.0)
+\thanks{This research was partly supported by 
+Center for Advanced Research in Finance at Graduate School of Economics, 
+the University of Tokyo and 
+by the Grant-in-Aid for Young Scientists(B) of Japan Society for the 
+Promotion of Science, 23730297, 2011.}
+}
+\author{Mariko Ninomiya\thanks{Graduate School of Economics, the University of 
+Tokyo}}
+\maketitle
+
+\tableofcontents
+\chapter{About SDE Weak Approximation Library (version 1.0)}
+SDE Weak Approximation Library (SDE\_WA) 
+is a numerical library for researchers and practitioners who 
+are interested in proceeding weak approximation of 
+stochastic differential equations (SDEs) in their fields such as 
+mathematical finance.  
+
+%The theory introduced by Kusuoka(\cite{kusuoka:2001aprx}) of 
+%weak approximation was extensively 
+%developed by Lyons and Victoir to establish the cubature formula on the 
+%Wiener space(\cite{LyonsVictoir:2002}).  
+Two types of algorithms 
+(\cite{NinomiyaNinomiya:2007}\cite{NinomiyaVictoir:2005}) 
+for implementation of the approximation scheme 
+which we call the Kusuoka scheme in this manual 
+were successfuly constructed to attain second-order weak approximation.  
+Improvement or extension of these algorithms have been recently researched 
+in many fields.  For mathematical explanation of the theory on 
+which these algorithms are based, refer to
+~\cite{kusuoka:2001aprx}, \cite{LyonsVictoir:2002}, 
+and~\cite{NinomiyaNinomiya:2007}.  
+
+Three types of algorithms of weak approximation 
+are available in SDE\_WA : two algorithms of the Kusuoka approximation 
+and the Euler--Maruyama scheme which is one of the most popular 
+first-order approximation scheme.  Any of the three algorithms can be 
+applicable through SDE\_WA if we give the definition of an SDE. 
+
+This program is free software; you can redistribute it and/or modify 
+it under the terms of the GNU Lesser General Public License as published by
+ the Free Software Foundation; version 2.1 of the License.\\
+ 
+The SDE Weak Approximation Library is distributed 
+in the hope that it will be useful, but 
+WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ Lesser General Public License version 2.1 for more details.
+ 
+You should have received a copy of the GNU Lesser General Public License
+ version 2.1 along with this program; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, US
+ 
+
+%Roughly speaking, 
+%users are only required to specify the algorithm to be applied and to 
+%give vector fields and initial values to obtain the result 
+%of one-step calculation of discretized processes.
+
+\chapter{Introduction} 
+We consider weak approximation\index{weakapproximation@weak approximation} 
+of SDEs, that is, calculation of 
+$E\left[f\left(X(T,x)\right)\right]$ 
+where $X(t,x)=\left(X^1(t,x),\dots X^N(t,x)\right)$ 
+is a diffution process denoted by
+\begin{equation}\label{SDE}
+X^j(t,x)=x_j+\int_{0}^{t}V^j_0(X(s,x))\,{\mathrm d}s
++\sum_{i=1}^d\int_{0}^{t}V^j_i(X(s,x))\circ{\mathrm d}B(s),
+\end{equation}
+for $j=1,\dots, N$. Here $V_i\in C^\infty_b(\mathbb{R}^N; \mathbb{R}^N)$, 
+$B^0(t)=t$, 
+$(B^1(t), \dots, B^d(t))$ is a $d$-dimensional standard Brownian motion, and  
+$\circ$ denotes Stratonovich integral\index{stratonovichintegral@Stratonovich integral}. \\
+
+SDE\_WA deals with the Euler--Maruyama scheme and the Kusuoka scheme. 
+
+\section{Algorithms}
+In this section, we introduce the three types of algorithms included 
+in SDE\_WA.  One is the Euler--Maruyama scheme.  The othre two called 
+NV\index{nv@NV} or NN\index{nn@NN} in this manual are based 
+on the Kusuoka approximation. 
+
+As seen in~\cite{KloedenPlaten:1999}, 
+if the process $X$ is of the form as~\eqref{SDE}, 
+then $X^j(t,x)$ can be rewritten with the Ito integral\index{itointegral@Ito integral} as follows:
+\begin{equation*}
+X^j(t,x)=x_j+\int_{0}^{t}\tilde V^j_0(X(s,x))\,{\mathrm d}s
++\sum_{i=1}^d\int_{0}^{t}V^j_i(X(s,x))\,{\mathrm d}B(s),
+\end{equation*}
+\noindent where 
+\begin{equation}\label{Ito_Str_conv}
+\tilde{V}_0^j(X(s,x))=V_0^j(X(s,x))
++\frac{1}{2}\sum_{k=1}^{N}\sum_{i=1}^{d}V_i^k(X(s,x))
+\frac{\partial V_i^j}{\partial x_k}(X(s,x)).
+\end{equation}
+This relation held in the drifts of an Ito SDE\index{itosde@Ito SDE} and 
+a Stratonovich SDE\index{stratonovichsde@Stratonovich SDE} is 
+to be important in defining SDE as to be mentioned later.  
+ 
+In the rest part of this manual, we let $[0,T]$ be 
+partitioned into $n$ intervals by $0=t_0<t_1<\cdots<t_{n-1}<t_n=T$ 
+with $\sum_{i=0}^{n-1} (t_{i+1}-t_i)=T$.  For this partitioning, 
+$\Delta t_k$ denotes $t_k-t_{k-1}$. 
+\subsection{Order of weak approximation
+\index{orderofweakwpproximation@order of weak approximation}}
+If there exists a family 
+$\left\{X^\delta(\cdot,\cdot)\right\}_{\delta>0}$ of 
+random variables which has constants 
+$K$ and $\delta_0$ such that for an arbitrary $\delta\in(0,\delta_0)$ 
+\begin{equation*}
+\left|
+E[(f(X(T,x)))]-E[f(X^\delta(T,x))]
+\right|
+\leq 
+K\delta^p,
+\end{equation*}
+then the family $\left\{X^\delta(\cdot, \cdot)\right\}_{\delta>0}$ 
+is said to be $p$-th order weak approximation of 
+$X$. 
+
+\subsection{Euler--Maruyama scheme}
+The Euler--Maruyama scheme \index{eulermaruyamascheme@Euler--Maruyama scheme}
+(EM)\index{em@EM} is well-known as a first-order weak approximation
+(\cite{KloedenPlaten:1999}) 
+scheme implemented by a very simple algorithm represented by the following 
+random variables: for $k=1,\dots, n$
+\begin{equation}\label{EM}
+  \begin{split}
+    \EMn{X}n_0 &= x, \\
+    \EMn{X}n_{t_k} &=\EMn{X}n_{t_{k-1}} +\Delta t_k\tilde{V}_0
+    \left(\EMn{X}n_{t_{k-1}}\right)+\sqrt{\Delta t_k}\sum_{i=1}^d
+    V_i\left(\EMn{X}n_{t_{k-1}}\right)Z^i_k
+  \end{split}
+\end{equation}
+where $\tilde{V}_0$ denotes a drift in 
+an Ito SDE.  Here $Z_k$'s are $n$ independent 
+$d$-dimensional random variables distributed as $N(0,1)$.
+\subsection{Kusuoka scheme\index{kusuokascheme@Kusuoka scheme}}
+The Kusuoka scheme is 
+one of the higher-order weak approximation schemes. Two kinds of 
+algorithms for implementation of this scheme 
+are considered in SDE\_WA.  They are developped 
+by Ninomiya--Victoir (NV)~\cite{NinomiyaVictoir:2005} and 
+Ninomiya--Ninomiya (NN)~\cite{NinomiyaNinomiya:2007}.  
+\begin{notation}
+$\exp{(V)}x$ denotes the solution at time 1 of the ODE
+\begin{equation*}
+\frac{{\mathrm d}z_t}{{\mathrm d}t}=V\left(z_t\right)
+, \quad z_0=x.
+\end{equation*}
+\end{notation}  
+\noindent Now we introduce the algorithms of the Kusuoka scheme.
+\begin{enumerate}
+\item The NV alrorithm\index{nvalgorithm@NV algorithm} is defined by a family of random variables defined by 
+\begin{small}
+\begin{equation}\label{NV}\begin{split}
+& \NV{X}n_0:=x\\
+& \NV{X}n_{t_k}:=\\
+&\begin{cases}
+\exp\left(\frac{\Delta t_kV_0}{2}\right)
+\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)
+\exp\left(\sqrt{\Delta t_k}Z^2_kV_2\right)
+\cdots\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)
+\exp\left(\frac{\Delta t_kV_0}{2}\right)\NV{X}n_{t_{k-1}},\\
+\hspace{12cm}\text{if}\, \Lambda_k=+1\\
+\exp\left(\frac{\Delta t_kV_0}{2}\right)
+\exp\left(\sqrt{\Delta t_k}Z^d_kV_d\right)
+\exp\left(\sqrt{\Delta t_k}Z^{d-1}_kV_{d-1}\right)
+\cdots\exp\left(\sqrt{\Delta t_k}Z^1_kV_1\right)
+\exp\left(\frac{\Delta t_kV_0}{2}\right)\NV{X}n_{t_{k-1}},\\
+\hspace{12cm}\text{if}\, \Lambda_k=-1,
+\end{cases}
+\end{split}\end{equation}
+\end{small}
+for $k=1,\dots, n$
+where $(\Lambda_k, Z_k)$'s are $n$-independent 
+random variables such that $\Lambda_k$ is a Bernoulli random variable 
+independent of $Z_k\sim N_d(0,1)$ 
+
+\item The NN algorithm\index{nnalgorithm@NN algorithm} is represented 
+by the following random variables: for $k=1,\dots, n$
+\begin{equation}\label{KNN}\begin{split}
+	&\NN{X}n_0 := x, \\
+	&\NN{X}n_{t_k} :=
+	\exp\left(
+	\frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}S^i_{1,k}V_i
+	\right)
+	\exp\left(
+	\frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}{S^i_{2,k}}V_i
+	\right)\NN{X}n_{t_{k-1}}
+    \end{split}\end{equation} 
+where $\left(S^i_{j,k}\right)_{\substack{i\in\{1,\dots,d\}, j\in\{1,2\}\\
+	k\in\{1,\dots,n\}}}$ are constructed by 
+   \begin{equation}\label{nn_rv}
+      \begin{pmatrix}
+	S^i_{1,k} \\
+	S^i_{2,k}
+      \end{pmatrix}=
+      \begin{pmatrix}
+	1/2 & 1/\sqrt{2} \\
+	1/2 & -1/\sqrt{2}
+      \end{pmatrix}
+      \begin{pmatrix}
+	\eta^i_{1,k} \\
+	\eta^i_{2,k}
+      \end{pmatrix},\quad
+      \text{where $\eta^i_{j,k}\mathop{\sim}^{i.i.d.} N(0,1)$.}
+    \end{equation}
+\end{enumerate}
+\begin{remark}\label{rem_sde_form}
+In the NV and the NN algorithms, Stratonovich SDEs are 
+considered.  Therefore, in use of these algorithms, an Ito SDE has to be 
+converted to the corresponding Stratonovich SDE.  
+
+This procedure can be done automatically 
+through SDE\_WA by giving some functions 
+corresponding to $\frac{\partial V_i(y)}{\partial y}$'s as you will see later.  
+\end{remark}
+\begin{remark}\label{rem_RK}
+For approximation of $\exp(W)\cdot$ in the NN algorithm where 
+$W=\frac{\Delta t_k}{2}V_0+\sum_{i=1}^d\sqrt{\Delta t_k}S^i_{j,k}V_i$, 
+$j=1,2$, the Runge--Kutta method\index{rungekuttamethod@Runge--Kutta method} 
+is applied.  
+Also, in the case that there does not exist an explicit form of 
+$\exp\left(sV_i\right)y$ in the NV algorithm, 
+it should be approximated by the Runge--Kutta method, too.  
+For more explanation, refer to the next section.
+\end{remark}
+
+{\bf These three types of implementation algorithms (EM, NV, and NN) 
+of weak approximation of SDEs are included in SDE\_WA. }
+\section{Use of explicit forms or application of numerical integrator}
+SDE\_WA has the following capabilities:
+\begin{itemize}
+\item numerical calculator of Ito--Stratonovich conversion
+\item $5$-th or $7$-th order ``numerical integrator'' 
+for $\exp(W)y$ where $W\in C^\infty_b({\mathbb R}^N; {\mathbb R}^N)$.
+\end{itemize}
+The Runge--Kutta method plays a role of ``numerical integrator'' in 
+this lirary.
+ 
+\subsection{Ito--Stratonovich conversion}\label{sec_Ito_Strat_conv}
+As we can see in~\eqref{EM}, the EM algorithm is 
+based on an Ito SDE.  Hence, if the SDE is written in Stratonovich form, 
+the drift term $V_0$ has to be 
+converted to $\tilde{V}_0$ by~\eqref{Ito_Str_conv}.  
+{\bf This procedure is automatically done 
+by SDE\_WA as long as the the following information of 
+the SDE is given by users:}  
+\begin{itemize}
+\item the type of the SDE (Stratonovich)
+\item definitions of functions for 
+$\frac{\partial V_1(y)}{\partial y}$, $\frac{\partial V_2(y)}{\partial y}$, 
+\dots $\frac{\partial V_d(y)}{\partial y}$.
+\end{itemize}  
+If the considered SDE is written in Ito form, 
+then the second information above (
+$\left(\frac{\partial V_1(y)}{\partial y}, 
+\frac{\partial V_2(y)}{\partial y}, 
+\dots, \frac{\partial V_d(y)}{\partial y}\right)$) is 
+not needed and would not be used even if it is given. 
+
+For the NN algorithm, simply contrary argument done for the EM algirthm holds, 
+which means that for an Ito SDE, Ito--Stratonovich conversion 
+should be automatically done by SDE\_WA 
+if the type of the SDE (Ito) and 
+the definitions of $\frac{\partial V_1(y)}{\partial y}$, 
+$\frac{\partial V_2(y)}{\partial y}$, 
+\dots $\frac{\partial V_d(y)}{\partial y}$ are given.  Also, 
+if the SDE is defined in Stratonovich form, then the functions for 
+$\left(\frac{\partial V_1(y)}{\partial y}, 
+\frac{\partial V_2(y)}{\partial y}, 
+\dots, \frac{\partial V_d(y)}{\partial y}\right)$ are 
+not needed and would not be used even if given. 
+
+There are more possibilities for the NV algorithm.  
+Calculation of $\exp\left(sV_i\right)y$ is itterated 
+for $i=0,1,\dots, d$ in the NV algorithm.  Each 
+$\exp\left(sV_i\right)y$ denotes the solution at time $s$ of 
+the correspoinding ODE.  In SDE\_WA, users can choose the 
+way of calculation of $\exp\left(sV_i\right)y$ 
+from use of explicit forms or application of 
+numerical integration.  We give more explanation below 
+about possible situations and choices.
+
+From the simplicity of the 
+form, it could be easy to find an explicit form of $\exp\left(sV_i\right)y$.  
+The advantages of using explicit forms of $\exp\left(sV_i\right)y$ are:
+\begin{itemize}
+\item problems related to singularities caused by numerical methods 
+(e.g. violation of the domain) can be avoided 
+\item calculation can be speeded up.
+\end{itemize}
+If explicit forms do not exist or are not to be used for some reason, 
+then numerical integration is to be applied to approximation of 
+such $\exp\left(sV_i\right)y$'s as in the NN algorithm.  
+
+In SDE\_WA, there are the following rules for approximation of 
+$\exp\left(sV_i\right)$:
+\begin{enumerate}
+\item If the definition of the explicit form of 
+$\exp\left(sV_i\right)y$ is given, then it is certainly used 
+(i.e. numerical integration is not applied.)
+\item Whichever the SDE is given in Ito or Stratonovich form, 
+in giving the definition a function for $\exp\left(sV_i\right)y$, 
+users have to obtain the explicit form of it by themselves.  Hence, 
+$\tilde{V}_0$ (Ito drift) has to be manually 
+converted to $V_0$ (Stratonovich drift) by users in the process if the 
+considered SDE is written in Ito form.  
+\item For $\exp\left(sV_i\right)y$ whose explicit form is not 
+given, numerical integration is applied to approximation of it.  
+In particular, if $i=0$ and the SDE is given in Ito form, 
+then Ito--Stratonovich conversion would be automatically done.  
+In this case, users must give the functions corresponding to 
+$\frac{\partial V_1(y)}{\partial y}, \dots, 
+\frac{\partial V_d(y)}{\partial y}$.  
+
+\end{enumerate}
+
+%The NV algorithm has the following possibilities of situations:
+%\begin{enumerate}[(i)]
+%\item Users prefer to use explicit forms and explicit forms exist
+%\item Users prefer to use explicit forms but explicit forms do not exist
+%\item Users prefer to use numerical integration 
+%whichever explicit forms exist or do not exist.
+%\end{enumerate}
+
+%In the case of (i), users must give definitions of functions corresponding to 
+%explicit forms of $\exp\left(sV_i\right)y$.  If the SDE is written 
+%in Ito form, users do Ito--Stratonovich conversion by themselves 
+%in order to check the existence of an explicit form of $\exp\left(sV_0\right)y$ 
+%and to give the definition of it.  
+
+%(ii) and (iii) are consequently the same in terms of procedure of programming 
+%in the sense that numerical integration is applied to approximation of 
+%$\exp\left(sV_i\right)y$.  In order to apply numerical calculation and 
+%to avoid using explicit forms, the definitions of functions corresponding to 
+%$\frac{\partial V_i(y)}{\partial y}$'s for $i=1,\dots, d$ must be 
+%given and $\exp\left(sV_i\right)$ should never be given. 
+
+\subsection{Romberg extrapolation
+\index{rombergextrapolation@Romberg extrapolation}}
+Suppose that we have a $p$-th order scheme 
+such that there exists a constant $K_f>0$ satisfying 
+that for a smooth function $f$ 
+\begin{equation*}
+\left|E\left[f\left(X^{({\rm ord} p),n}_T\right)\right]-
+E\left[f\left(X(T,x)\right)\right]-K_f\frac{1}{n^p}\right|
+\leq C_f\frac{1}{n^{p+1}}.
+\end{equation*} 
+Then, 
+\begin{equation*}
+\frac{2^p}{2^p-1}E\left[f\left(X^{({\rm ord} p),2n}_T\right)\right]
+-\frac{1}{2^p-1}E\left[f\left(X^{({\rm ord} p),n}_T\right)\right]
+\end{equation*}
+attains $p+1$-st weak approximation.
+\begin{remark}
+Relation between the order $m$ of the Runge--Kutta method\index{order of the Runge--Kutta method} used 
+in the NV and the NN algorithms 
+and the order $p$ of the 
+weak approximation of SDEs is $m=2p+1$ because the order of 
+approximation of ODEs becomes half in approximation of SDEs
+(\cite{kusuoka:2001aprx}).  
+
+Therefore $m=5$ for the second-order 
+approximation such as the naive NV and NN algorithms 
+and $m=7$ when the Romberg extrapolation is applied to these 
+from $2(2+1)+7=7$. 
+\end{remark}
+
+Let $p$ be the order of approximation of SDEs and 
+$m$ the order of the Runge--Kutta method applied in the process 
+of the NV or the NN algorithms. 
+ 
+$m=2p+1$ always has to hold if the NN algorithm is taken 
+(Table~\ref{pm_table_nn}).
+  
+For the EM algorithm, $m$ does not even appear, that is, 
+$m$ can take any value (Table~\ref{pm_table_em}).  
+(You will see later why we mention the case of EM here.)
+  
+In application of the NV algorithm, there are more possibilities than in the other two.  
+\begin{enumerate}[(i)]
+\item If explicit forms of all $\exp\left(sV_i\right)y$'s and 
+$\exp\left(sV_0\right)y$ are given, we do not need to care about $m$ 
+(Table~\ref{pm_table_nv_1}) because of the rule we have seen in the 
+previous section.  
+\item For such $\exp\left(\sqrt{\Delta t}Z^iV_i\right)y$ or 
+$\exp\left(\frac{\Delta tV_0}{2}\right)y$ that its explicit form is not 
+given, then it has to be approximated by the Runge--Kutta method 
+of order $m=2p+1$ (Table~\ref{pm_table_nv_2}). 
+\end{enumerate}
+\begin{table}[htbp]
+\begin{center}
+\begin{tabular}{cccc}
+\begin{minipage}{0.5\hsize}
+\begin{center}
+\begin{tabular}{|c!{\bvline{1.3pt}}c|c|}
+\hline
+ & $p$ &  $m$  \\
+\bhline{1.3pt}
+no Rom. & $1$ & -\\
+\hline
+with Rom. & $2$ & -\\
+\hline
+\end{tabular}
+\caption{EM}\label{pm_table_em}
+\end{center}
+\end{minipage}
+\begin{minipage}{0.5\hsize}
+\begin{center}
+\begin{tabular}{|c!{\bvline{1.3pt}}c|c|}
+\hline
+ & $p$ & $m$  \\
+\bhline{1.3pt}
+no Rom. & $2$ & $5$ \\
+\hline
+with Rom. & $3$ & $7$\\
+\hline
+\end{tabular}
+\caption{NN}\label{pm_table_nn}
+\end{center}
+\end{minipage}\\
+\\
+\begin{minipage}{0.5\hsize}
+\begin{center}
+\begin{tabular}{|c!{\bvline{1.3pt}}c|c|}
+\hline
+ & $p$ &  $m$  \\
+\bhline{1.3pt}
+no Rom. & $2$ & -\\
+\hline
+with Rom. & $3$ & -\\
+\hline
+\end{tabular}
+\caption{NV:(i)}\label{pm_table_nv_1}
+\end{center}
+\end{minipage}
+\begin{minipage}{0.5\hsize}
+\begin{center}
+\begin{tabular}{|c!{\bvline{1.3pt}}c|c|}
+\hline
+ & $p$ & $m$  \\
+\bhline{1.3pt}
+no Rom. & $2$ & $5$ \\
+\hline
+with Rom. & $3$ & $7$\\
+\hline
+\end{tabular}
+\caption{NV:(ii)}\label{pm_table_nv_2}
+\end{center}
+\end{minipage}
+\end{tabular}
+\end{center}
+\end{table}
+In SDE\_WA, both the $5$-th and $7$-th order Runge--Kutta methods 
+are equipped.
+\chapter{Error handling}
+\chapter{Definitions of data types and functions}\label{ch3}
+All data types and functions introduced here 
+are declared in the header file {\tt <sde\_wa.h>}.
+\section{Defining SDE system and one-step calculator}
+The considered SDE and related information which we call an SDE system\index{sdesystemm@SDE system} 
+are defined using 
+{\tt SDE\_WA\_SYSTEM}\index{sdewasystem@{\tt SDE\_WA\_SYSTEM}} data type. \\
+
+\noindent--Data Type\,:\,{\tt SDE\_WA\_SYSTEM}\\
+This data type defines an SDE with arbitrary parameters by 
+having the following members: \\
+\begin{itemize}
+\item{\tt enum SDE\_type sde\_type;}\index{enumsdetype@{\tt enum SDE\_type}}\\
+{\tt enum SDE\_type} is defined by 
+\begin{verbatim} 
+enum SDE_type {ITO=0, STR=1};
+\end{verbatim}
+\index{ito@{\tt ITO}}
+\index{str@{\tt STR}}  
+to denote the form of the considered SDE.
+
+\item{\tt int (**V)(const double y[], double dy[], void *params);}\\
+\index{v@{\tt V}}
+This is a pointer to an array of functions that store 
+the vector-valued $V_i(y)$ in the vector {\tt dy}, 
+for arguments {\tt y}(initial vector) and parameters {\tt params}.  \\
+%The functions 
+%return {\tt SDE\_WA\_SUCCESS} if the calculation is completed successfully.\\
+\item
+{\tt int (**drift\_corrector)(const double y[], double *dVdy[],} \\
+\hspace{5.3cm} {\tt void *params);}
+\index{driftcorrector@{\tt drift\_corrector}}\\
+This is a pointer to an array of functions corresponding to 
+$\frac{\partial V_0(y)}{\partial y}$, $\frac{\partial V_1(y)}{\partial y}$, 
+\dots, $\frac{\partial V_d(y)}{\partial y}$.  
+Each {\tt drift\_correctorp[}$i${\tt ]} stores 
+$\frac{\partial V_i^{j+1}(y)}{\partial y_{k+1}}$ in 
+{\tt dVdy[}$j${\tt ][}$k${\tt ]} for $y=${\tt y} with 
+parameters {\tt params}.
+
+It should be remarked that this array has $(1+d)$ function pointers 
+whose first element (function){\tt drift\_corrector[0]} 
+is allocated for $\frac{\partial V_0(y)}{\partial y}$ 
+which is not to be used.  Hence, we can let {\tt drift\_corrector[0]=NULL}. 
+\item
+{\tt int (**exp\_sV)(double s, const double y[], double exp\_sVy[],}\\ 
+\hspace{3cm} {\tt void *params);}\index{expsv@{\tt exp\_sV}}\\
+This is a pointer to an array of functions that store 
+the vector of explicit forms\index{explicitforms@explicit form} of 
+$\exp{(sV_i)}y$'s for $i=0,1,...,d$ of the ODE 
+\begin{equation*}
+\frac{dz_t}{dt}=V_i\left(z_t\right), \quad z_0=y
+\end{equation*}
+in the vector {\tt exp\_sVy}, for arguments {\tt s}, {\tt y}, and 
+parameters {\tt params}.  Remark that $\exp\left(sV_i\right)y$ should be 
+obtained for a Stratonovich SDE.  
+%The functions 
+%return {\tt SDE\_WA\_SUCCESS} if the calculation is completed successfully.
+
+Any functions appearing above could be {\tt NULL} when they do not 
+exist or are not needed. 
+\item{\tt int dim\_y;}\index{dimy@{\tt dim\_y}}\\
+This is the spacial dimension of the system of equations. 
+{\tt dim\_y} corresponds to $N$ of~\eqref{SDE}\\
+
+\item{\tt int dim\_BM;}\index{dimbm@{\tt dim\_BM}}\\
+This is the dimension of the Browninan motion.  {\tt dim\_BM} corresponds to 
+$d$ in~\eqref{SDE}\\
+ 
+\item{\tt void *params;}\index{params@{\tt params}}\\
+This is a pointer to arbitrary parameters of the system.\\
+\end{itemize}
+
+Memory for a one-step calculator\index{onestepcalculator@one-step calculator} 
+should be allocated once and 
+reused for itterative calculation in simulation.  
+{\tt SDE\_WA\_SLTN} data type describes a one-step calculator.\\
+
+\noindent--Data Type:{\tt SDE\_WA\_SLTN}\index{sdewasltn@{\tt SDE\_WA\_SLTN}}\\
+This data type describes a one-step calculator object determined by 
+an algorithm, an SDE, parameters, and the required order of 
+numerical integration (even if not used).  \\
+
+Though this data type includes various information as seen below, 
+users only consider {\tt alg}, {\tt mth\_is}, and {\tt sde} in programming. 
+However, users have to know data types of a sample point 
+for EM, NV, and NN because 
+these will be directly defined by users in programs. 
+\begin{itemize}
+\item{\tt enum ALG alg;}\index{enumalg@{\tt enum ALG}}\\ 
+{\tt enum ALG} is defined as follows :
+\begin{verbatim}
+ enum ALG {E_M=0, N_V=1, N_N=2}; 
+\end{verbatim}
+
+\item{\tt int mth\_is;}\index{mthis@{\tt mth\_is}}\\
+This integer denotes the order of 
+numerical integration (the Runge--Kutta method) 
+used in the NV or the NN algorithm. 
+It can be $5$ or $7$ when 
+the order of the scheme is $2$ or $3$ respectively.  
+In the EM scheme, {\tt mth\_is} has to be set to any of $5$ and $7$ 
+though it is never used.
+
+\item{\tt SDE\_WA\_SYSTEM *sde;}\index{sde@{\tt sde}}\\
+This is a pointer to the considered SDE system.  
+
+\item{\tt int (*one\_step)(struct sde\_wa\_sltn *sl, double s);}
+\index{onestep@{\tt one\_step}}\\
+This is a function determined for {\tt alg}. This function 
+should store the result of one-step approximation with a time interval s.
+
+\item{\tt double *initv;}\index{initv@{\tt initv}}\\
+This is a pointer to the array storing the initial vector for one-step 
+approximation. 
+
+\item{\tt double *destv;}\index{destv@{\tt destv}}\\
+This is a pointer to the array to store the result of one-step approximation.
+
+\item{\tt double *drift\_step\_interv;}
+\index{driftstepinterv@{\tt drift\_step\_interv}}\\
+This is a pointer to the array used in the process of 
+converting the drift term or keeping intermidiate values in one-step 
+approximation. 
+
+\item{\tt double **drift\_corretor\_matrix;}
+\index{driftcorrectormatrix@{\tt drift\_corrector\_matrix}}\\
+This is a pointer to the array used in the process of conversion between 
+a Stratonovich-form SDE and an Ito-form SDE. 
+  
+\item 
+\begin{verbatim}
+ union{
+    double *em;
+    RV_NV *nv;
+    double *nn;
+ }sample_pt;
+\end{verbatim}
+\index{samplept@{\tt sample\_pt}}
+This is a pointer to a sample point 
+determined by the considered {\tt alg}. Here 
+{\tt RV\_NV}\index{rvnv@{\tt RV\_NV}} 
+is a data type defined for the NV algorithm as follows:
+\begin{verbatim}
+ enum Bernoulli_rv {T=0, H=1};
+ typedef struct{
+    enum Bernoulli_rv rv_nv_b;
+    double *rv_nv_n;
+ } RV_NV;
+\end{verbatim}
+\index{bernoullirv@{\tt Bernoulli\_rv}}
+For the EM shceme, {\tt em[0]}, {\tt em[1]},\dots, {\tt em[d]} get 
+values of $Z^1_k,\dots, Z^d_k$, respectively. For the NV algorithm, 
+{\tt nv->rv\_nv\_b} gets {\tt H} or {\tt T} 
+which correspond to $1$ or $-1$, respectively. 
+Also, {\tt nv->rv\_nv\_n[0]}, {\tt nv->rv\_nv\_n[1]},\dots, 
+{\tt nv->rv\_nv\_n[d-1]} get values of 
+$Z^1_k,\dots, Z^d_k$, respectively. 
+For the NN algorithm, {\tt nn[0],\dots, nn[d-1], 
+nn[d],\dots, nn[2d-1]} get 
+values of $\eta^1_{1,k},\eta^2_{1,k},\dots,\eta^d_{1,k},
+\eta^1_{2,k},\eta^2_{2,k},\dots, \eta^d_{2,k}$, 
+respectively.(Correspondence can be found in Table~\ref{tbl_rv_data_type}.)  
+
+\item {\tt double *rk\_step\_interv;}
+\index{rkstepinterv@{\tt rk\_step\_interv}}\\
+This is a pointer to the array used in the process of 
+the Runge--Kutta method in the NV or the NN algorithgm.\\
+
+\item {\tt double *nn\_sample\_pt\_interv;}
+\index{nnsampleptinterv@{\tt nn\_sample\_pt\_interv}}\\
+This is a pointer to the array used in the process of 
+conversion of a normally distributed sample point to 
+a sample point satisfying~\eqref{nn_rv}. This process is conducted only in the NN algorithm.
+\end{itemize}
+
+
+\section{Allocating/instantiating and freeing objects}
+
+A great number of calculations of~\eqref{EM}, ~\eqref{NV}, or~\eqref{KNN}
+is normally itterated in simulation.  We give functions to allocate memory of 
+{\tt SDE\_WA\_SYSTEM} and {\tt SDE\_WA\_SLTN} data types 
+to be reused.  The functions to free the allocated memory after 
+itterative calculation are also given below.\\
+
+\noindent--Function\,:\,
+{\tt SDE\_WA\_SYSTEM *alloc\_SDE\_WA\_SYSTEM(int N, int d, }\\
+\hspace{9.5cm} {\tt void *params);}
+\index{allocsdewasystem@{\tt alloc\_SDE\_WA\_SYSTEM}}\\
+This function returns a pointer to a newly allocated memory of 
+{\tt SDE\_WA\_SYSTEM} data type for an {\tt N}-dimensional SDE with 
+a {\tt d}-dimensional Brownian motion and parameters {\tt params}.\\
+
+\noindent--Function\,:\,
+{\tt void free\_SDE\_WA\_SYSTEM(SDE\_WA\_SYSTEM *sys);}
+\index{freesdewasystem@{\tt free\_SDE\_WA\_SYSTEM}}\\
+This function frees all the memory associated with an 
+{\tt SDE\_WA\_SYSTEM} data type object.\\
+
+\noindent--Function\,:\,
+{\tt SDE\_WA\_SLTN *alloc\_SDE\_WA\_SLTN
+(enum ALG alg, int mth\_is, \\
+\hspace{9cm} SDE\_WA\_SYSTEM *sde);}
+\index{allocsdewasltn@{\tt alloc\_SDE\_WA\_SLTN}}\\
+This function returns a pointer to a newly allocated 
+memory of one-step calculator for the algorithm {\tt alg} with {\tt sde} and 
+the ({\tt mth\_is})-th-order Runge--Kutta method 
+if the NV or the NN algorithm.  The object is instantiated at the same time.
+
+\noindent--Function\,:\,
+{\tt void free\_SDE\_WA\_SLTN(SDE\_WA\_SLTN *sltn);}
+\index{freesdewasltn@{\tt free\_SDE\_WA\_SLTN}}\\
+This function frees all the memory associated with an 
+{\tt SDE\_WA\_SLTN} data type object.
+\begin{remark}\label{rem_free}
+Since 
+{\tt free\_SDE\_WA\_SLTN} uses {\tt sltn->sde->dim\_BM} in freeing memory, 
+we must {\bf NOT} free {\tt SDE\_WA\_SYSTEM *sde} 
+until free {\tt SDE\_WA\_SLTN *sltn}.   
+\end{remark}
+
+
+\section{One-step calculation\index{onestepcalculation@one-step (calculation)}}
+
+Here ``one-step'' means getting $X^{(*)}_{t_{(k+1)/n}}$ from $X^{(*)}_{t_{k/n}}$.  \\
+
+\noindent--Function\,:\,
+{\tt int next\_SDE\_WA(SDE\_WA\_SLTN *X, double s, double y[],}\\
+\hspace{6cm}{\tt  double dy[], void *rv);}
+\index{nextsdewa@{\tt next\_SDE\_WA}}\\
+One-step calculation with initial vector {\tt y}, a time interval {\tt s}, and 
+a sample point {\tt rv} should be done through 
+this function.  The result of the calculation is to be stored 
+in {\tt dy[0]}, {\tt dy[1]},\dots {\tt dy[}$N-1${\tt ]}. \\
+
+{\tt rv} has to be appropriately defined depending on 
+each algorithm as explained in the previous chapter 
+(also see Table~\ref{tbl_rv_data_type}).\\ 
+\begin{table}[h]
+\begin{tabular}{|l!{\bvline{1.3pt}}l|l|}
+\hline
+{\tt alg} & data type of {\tt rv} & correspondence($i=0,\dots, d-1$) \\
+\bhline{1.3pt}
+{\tt E\_M} & {\tt double *} & {\tt rv[$i$]}$=Z^{i+1}_k$\\
+\hline
+{\tt N\_V} & {\tt RV\_NV *} & {\tt rv.rv\_nv\_b}$=\Lambda_k$\\
+ & & {\tt rv.rv\_nv\_n[$i$]}$=Z^{i+1}_k$\\
+\hline
+{\tt N\_N} & {\tt double *} & {\tt rv[$i$]}$=\eta^{i+1}_{1,k}$\\
+ & & {\tt rv[$d+i$]}$=\eta^{i+1}_{2,k}$\\
+\hline
+\end{tabular}
+\caption{data types of {\tt rv}}
+\label{tbl_rv_data_type}
+\end{table}
+
+
+\chapter{Examples}
+
+\section{Asian option under Heston SV model
+\index{asianoptionunderhestonsvmodel@Asian option under Heston SV model}} 
+The Heston model is well-known in finance 
+as a two-factor stochastic volatility model written in Ito form 
+by
+\begin{equation}\label{eq:heston}
+  \begin{split}
+    X^1(t, x) =& x_1+\int_0^t\mu X_1(s, x)\,{\mathrm d}s
+    +\int_0^t X_1(s, x)\sqrt{X_2(s,x)}\,{\mathrm d}B^1(s), \\
+    X^2(t, x) =& x_2+\int_0^t\alpha
+    \left(\theta - X_2(s, x)\right)\,{\mathrm d}s\\
+    &\quad+\int_0^t\beta
+    \sqrt{X_2(s, x)}\left(\rho\,dB^1(s)+\sqrt{1-\rho^2}\,{\mathrm d}B^2(s)\right)
+  \end{split}
+\end{equation}
+where $x = (x_1, x_2) \in(\mathbb{R}_{>0})^2$,
+$(B^1(t), B^2(t))$ is a two-dimensional standard Brownian motion,
+$-1\leq\rho\leq 1$,
+and $\alpha$, $\theta$, $\mu$ are some positive coefficients such that
+$2\alpha\theta-\beta^2>0$ to ensure the existence and uniqueness of a
+solution to the SDE.  We consider an Asian call option
+\index{asiancalloption@Asian call option} 
+on this asset.  Then the payoff is $\max\left(X_3(T,x)/T-K, 0\right)$
+where
+\begin{equation}\label{eq:heston2}
+  X_3(t,x) = \int_0^tX_1(s,x)\,ds.
+\end{equation}
+Then, $\tilde{V}_0$, $V_1$, and $V_2$ become as follows:
+\begin{equation*}
+\tilde{V}_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+\mu y_1\\
+\alpha\left(\theta-y_2\right)\\
+y_1
+\end{array}
+\right),\,
+V_1\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+y_1\sqrt{y_2}\\
+\beta\sqrt{y_2}\rho\\
+0
+\end{array}
+\right),\,
+V_2\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+\beta\sqrt{y_2(1-\rho^2)}\\
+0
+\end{array}
+\right).
+\end{equation*}
+The arrays of partial derivatives of $V_1$ and $V_2$ become
+\begin{equation*}
+\frac{\partial V_1}{\partial y}(y)=\left(
+\begin{array}{ccc}
+\sqrt{y_2} & y_1/(2\sqrt{y_2}) & 0\\
+0 & \beta\rho/(2\sqrt{y_2}) & 0\\
+0 & 0 & 0
+\end{array}
+\right),
+\frac{\partial V_2}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & \beta\sqrt{1-\rho^2}/(2\sqrt{y_2}) & 0\\
+0 & 0 & 0
+\end{array}
+\right).
+\end{equation*}
+Remark that 
+$\frac{\partial V_i}{\partial y}(y)=\left(a_{jk}\right)_{j,k\in\{1,\dots, N\}}$ 
+with $a_{jk}=\frac{\partial V_i^j}{\partial y_k}(y)$ .\\
+
+In the NV algorithm, explicit forms can be used if they exist.  Before 
+seeking them, the Ito SDE has to be converted to the correspoinding 
+Stratonovich SDE as mentioned in Remark~\ref{rem_sde_form} and 
+in~\ref{sec_Ito_Strat_conv}.  
+
+In the case of this example, we obtain
+\begin{equation}\label{AH_str_V_0}
+V_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+y_1\left(\mu-y_2/2-\rho\beta/4\right)\\
+\alpha\left(\theta-y_2\right)-\beta^2/4\\
+y_1
+\end{array}
+\right).
+\end{equation}
+Then, there does not exist an explicit form of $\exp{\left(sV_0\right)}y$ 
+while $\exp{\left(sV_1\right)}y$ and $\exp{\left(sV_2\right)}y$ have the 
+following forms:
+\begin{equation*}\begin{split}
+&\exp\left(sV_1\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\exp{\left(s\sqrt{y_2}+\rho\beta s^2/4\right)}\\
+\left(\rho\beta s/2+\sqrt{y_2}\right)^2\\
+y_3
+\end{array}
+\right),\\
+&\exp\left(sV_2\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\\
+\left(\frac{s\beta\sqrt{1-\rho^2}}{2}+\sqrt{y_2}\right)^2\\
+y_3
+\end{array}
+\right).
+\end{split}\end{equation*}
+This is the procedure which should be done by those 
+who take the NV algorithm and prefer to use explicit forms of 
+$\exp\left(sV_i\right)y$'s for quicker calculation.   
+\begin{remark}\label{rem_nv_ah}
+There are two possibilities of improvements in terms of 
+speed of calculation for the NV or the NN algorithm as follows:
+\begin{enumerate}[(i)]
+\item We have obtained $V_0$~\eqref{AH_str_V_0} from $\tilde{V}_0$.  
+If the SDE system is defined as a Stratonovich SDE with $V_0$, 
+then it is possible to avoid reiteration of 
+Ito--Stratonovich conversion in the process of 
+numerital integration.
+
+\item Though $\exp\left(sV_0\right)y$ does not an explicit form, 
+it can be approximated as follows:
+\begin{equation}\label{AH_explicit_form_V_0}
+\exp\left(sV_0\right)\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}\right)
+=\left(\begin{array}{c}
+y_1\exp\left(\left(\mu-\frac{\rho\beta^2}{4}-\frac{J}{2}\right)s 
++\frac{y_2-J}{2\alpha}\left({\mathrm e}^{-\alpha s}-1\right)\right)\\
+J+\left(y_2-J\right){\mathrm e}^{-\alpha s}\\
+y_3+\frac{y_1\left({\mathrm e}^{As}-1\right)}{A}
+\end{array}
+\right),
+\end{equation}
+where $J=\theta-\frac{\beta^2}{4\alpha}$ and 
+$A = \mu-\frac{\rho\beta^2}{4}-\frac{y_2}{2}$.  
+
+Since use of explicit forms or closed-form approximation effectively 
+speeds up the calculation for the NV algorithm, 
+it is strongly recommended to pursue them 
+as long as the NV algorithm is 
+considered.  
+\end{enumerate}
+\end{remark}
+\subsection{Example of source codes in C : definitions of functions for SDE}
+Since this model has five parameters $\alpha$, $\beta$, $\mu$, $\rho$ and 
+$\theta$, we construct a data type {\tt struct AH\_params} 
+for the set of these parameters as seen in 
+{\tt sde\_wa\_manual\_ah\_system.h}.  
+Then we declare ({\tt sde\_wa\_manual\_ah\_system.h}) and define 
+({\tt sde\_wa\_manual\_ah\_system.c}) all functions 
+which are to be used for instantiation of 
+an SDE system object.  
+
+In this example, we define all functions for an SDE system object 
+because it is often the case that some algorithms can be applied to 
+one common SDE system for the purpose of comparison or some reasons.  
+Such an SDE system should have all the definitions of 
+functions which could be used in any algorithm.  Since main 
+source code {\tt sde\_wa\_manual\_ah\_nn.c} to be given in 
+\ref{sec512} takes the NN algorithm, $V_0$ is also defined according to 
+Remark\ref{rem_nv_ah}.
+
+It should be noticed 
+that the last function {\tt asian\_heston\_call\_payoff} is 
+the definition of payoff of an Asian call option which is not to be 
+used for instantiation of {\tt SDE\_WA\_SYSTEM} data type object.  
+%ooooooooooooooooooooooooooooooooooooooo
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+\verbatimtabinput{sde_wa_manual_program_ah_system.h}
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+\verbatimtabinput{sde_wa_manual_program_ah_system.c}
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+%ooooooooooooooooooooooooooooooooooooooo
+\subsection{Example of a source code in C : main}\label{sec512}
+In the following main source code, the NN algorighm is taken with 
+quasi-Monte Carlo method using 
+a Sobol sequence which is obtainable from the GNU Scientific Library.  
+Also, the Romberg extrapolation is applied, which is indicated by 
+{\tt m\_moment=7}.  {\tt m\_moment} is given to {\tt next\_SDE\_WA} 
+as the order of the Runge--Kutta method.  \\
+\indent Freeing procedure is done according to Remark~\ref{rem_free}.
+%ooooooooooooooooooooooooooooooooooooooo
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+\verbatimtabinput{sde_wa_manual_program_ah_nn.c}
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+%ooooooooooooooooooooooooooooooooooooooo
+
+
+\section{Stochastic Area
+\index{stochasticarea@stochastic area}}
+Stochastic area is defined by 
+\begin{equation}\label{stoch_area}
+A(t):=\frac{1}{2}\left(\int_0^tB^2(s){\mathrm d}B^1(s)
+-\int_0^tB^1(s){\mathrm d}B^2(s)\right)
+\end{equation}
+where $\left(B^1, B^2\right)$ is a two-dimensional standard Brownian motion.\\
+
+Then, we consider the three-dimensional SDE written in the Stratonovich form by
+\begin{equation}\label{stoch_area_SDE}\begin{split}
+X^1(t,x)&=\int_0^t\, {\mathrm d}B^1(s)\\
+X^2(t,x)&=\int_0^t\, {\mathrm d}B^2(s)\\
+X^3(t,x)&=\frac{1}{2}\int_0^tX^2(s){\mathrm d}B^1(s)
+-\frac{1}{2}\int_0^tX^1(s){\mathrm d}B^2(s).
+\end{split}\end{equation}
+Then, $V_0$, $V_1$, and $V_2$ become as follows:
+\begin{equation*}
+V_0\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+0\\
+0
+\end{array}
+\right),\,
+V_1\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+1\\
+0\\
+\frac{1}{2}y_2
+\end{array}
+\right),\,
+V_2\left(\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=\left(\begin{array}{c}
+0\\
+1\\
+-\frac{1}{2}y_1
+\end{array}
+\right)
+\end{equation*}
+and the array of derivatives of $V_1$ and $V_2$ become
+\begin{equation*}
+\frac{\partial V_1}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & 0 & 0\\
+0 & 1/2 & 0
+\end{array}
+\right),\,
+\frac{\partial V_2}{\partial y}(y)=\left(
+\begin{array}{ccc}
+0 & 0 & 0\\
+0 & 0 & 0\\
+-1/2 & 0 & 0
+\end{array}
+\right).
+\end{equation*}
+Remark that 
+$\frac{\partial V_i}{\partial y}(y)=\left(a_{jk}\right)_{j,k\in\{1,\dots, N\}}$ 
+with $a_{jk}=\frac{\partial V_i^j}{\partial y_k}(y)$.
+
+The explicit forms for every $V_i$ appearing here exist.
+\begin{equation*}\begin{split}
+\exp\left(sV_0\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+& \left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right),\,
+\exp\left(sV_1\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1+s\\
+y_2\\
+y_3+\frac{1}{2}y_2s
+\end{array}
+\right),\\
+& \exp\left(sV_2\right)\left(
+\begin{array}{c}
+y_1\\
+y_2\\
+y_3
+\end{array}
+\right)=
+\left(
+\begin{array}{c}
+y_1\\
+y_2+s\\
+y_3-\frac{1}{2}y_1s
+\end{array}
+\right).
+\end{split}\end{equation*}
+
+This example can be characterized by no difference between 
+the Ito SDE and the Stratonovich SDE.  
+
+\subsection{Example of a source code in C : definitions of funtions for SDE}
+Since this model does not have parameters, we need not care about 
+{\tt params}.  In the following file {\tt sde\_wa\_manual\_ah\_system.c}, 
+we give the definitions of all functions which are to be used for 
+instatiation of an  
+{\tt SDE\_WA\_SYSTEM} data type object.  
+
+Remark that the last function {\tt pf\_f}\index{pff@{\tt pf\_f}} 
+is the definition of $f$ in $E\left[f(X(T,x))\right]$. Here 
+we let $f(x,K)=\max\left(x-K,0\right)$.
+%oooooooooooooooooooooooooooooooooooooooo
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+\verbatimtabinput{sde_wa_manual_program_sa_system.c}
+\begin{verbatim}
+***************************************************************
+\end{verbatim}
+%oooooooooooooooooooooooooooooooooooooooo
+\subsection{Example of a source code in C : main}
+In the main source code given below, 
+we take the naive NV algorithm with quasi-Monte Carlo method as in the 
+previous example.  {\tt sp} in this code stands for a ``sample point''.  
+Since the NV algorithm uses a special data type for a sample point 
+as we have seen in Chapter~\ref{ch3}, we should pay a little attention 
+in constructing it.\\
+\indent Freeing procedure is done according to Remark~\ref{rem_free}.
+%oooooooooooooooooooooooooooooooooooooooo
+\verbatimtabinput{sde_wa_manual_program_sa_nv.c}
+%oooooooooooooooooooooooooooooooooooooooo
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\printindex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibliographystyle{amsplain}
+\bibliography{ninomiya}
+
+\end{document}
+
