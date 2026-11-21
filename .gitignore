@@ -1,0 +1,17 @@
+/build/
+*.o
+*.a
+*.so*
+tests/test_api
+tests/test_weak_order
+*.aux
+*.log
+*.toc
+*.out
+*.idx
+*.ind
+*.ilg
+*.bbl
+*.blg
+*.dvi
+!doc/manual/sde_wa_manual_tutorial.log

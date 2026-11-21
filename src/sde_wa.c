@@ -1,24 +1,21 @@
 /*
- * sde_wa.c
- */
-/*
- * $Source$
- * $Revision$
- * $Author$
- * $Date$
+ * sde_wa.c -- allocation, drift conversion and the step driver
+ *
+ * SPDX-License-Identifier: LGPL-2.1-only
+ * Copyright (C) 2011-2026 Mariko Ninomiya and Syoiti Ninomiya
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation; version 2.1 of the License.
- * 
+ *
  * This program is distributed in the hope that it will be useful, but
  * WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  * Lesser General Public License version 2.1 for more details.
- * 
+ *
  * You should have received a copy of the GNU Lesser General Public License
- * version 2.1 along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, US
+ * version 2.1 along with this program; if not, see
+ * <https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html>.
  */
 
 #include <stdlib.h>
@@ -30,94 +27,120 @@
 
 SDE_WA_SYSTEM *alloc_SDE_WA_SYSTEM(int N, int d, void *par){
   SDE_WA_SYSTEM *sde;
-  
-  sde=(SDE_WA_SYSTEM *)malloc(sizeof(SDE_WA_SYSTEM));
-  sde->V
-    =(int (**)(const double y[], double dy[], void *params))
-    malloc(sizeof(int (*)(const double y[], double dy[], void *params))*(1+d));
+
+  if (N < 1 || d < 1) return NULL;
+  sde = (SDE_WA_SYSTEM *)calloc(1, sizeof(SDE_WA_SYSTEM));
+  if (sde == NULL) return NULL;
+  sde->V = (SDE_WA_VF *)calloc((size_t)(1+d), sizeof(SDE_WA_VF));
   sde->drift_corrector
-    =(int (**)(const double y[], double *dVdy[], void *params))
-    malloc(sizeof(int (*)(const double y[],
-			  double *dVdy[],
-			  void *params))*(1+d));
-  sde->exp_sV
-    =(int (**)(double s, const double y[], double exp_sVy[], void *params))
-    malloc(sizeof(int (*)(double s,
-			  const double y[],
-			  double exp_sVy[],
-			  void *params))*(1+d));
-  sde->dim_y=N;
-  sde->dim_BM=d;
-  sde->params=par;
+    = (SDE_WA_JACOBIAN *)calloc((size_t)(1+d), sizeof(SDE_WA_JACOBIAN));
+  sde->exp_sV = (SDE_WA_EXP_V *)calloc((size_t)(1+d), sizeof(SDE_WA_EXP_V));
+  if (sde->V == NULL || sde->drift_corrector == NULL || sde->exp_sV == NULL){
+    free_SDE_WA_SYSTEM(sde);
+    return NULL;
+  }
+  sde->sde_type = ITO_SDE;
+  sde->dim_y = N;
+  sde->dim_BM = d;
+  sde->params = par;
   return sde;
 }
 
 void free_SDE_WA_SYSTEM(SDE_WA_SYSTEM *sde){
+  if (sde == NULL) return;
   free(sde->V);
   free(sde->drift_corrector);
   free(sde->exp_sV);
   free(sde);
 }
 
-SDE_WA_SLTN *alloc_SDE_WA_SLTN(enum ALG alg, int mth_is, SDE_WA_SYSTEM *sde){
-  
-  int j;
-  SDE_WA_SLTN *sltn;
-  sltn=(SDE_WA_SLTN *)malloc(sizeof(SDE_WA_SLTN));
+static double *alloc_dvec(size_t n){
+  return (double *)malloc(sizeof(double)*n);
+}
 
-  sltn->mth_is=mth_is;
-  sltn->alg=alg;
-  sltn->sde=sde;
-  sltn->initv=(double *)malloc(sizeof(double)*sde->dim_y);
-  sltn->destv=(double *)malloc(sizeof(double)*sde->dim_y);
-  sltn->drift_corrector_matrix=(double **)malloc(sizeof(double *)*sde->dim_y);
-  sltn->drift_step_interv=(double *)malloc(sizeof(double)*(sde->dim_y));
-  for (j=0; j<sde->dim_y; j++)
-    sltn->drift_corrector_matrix[j]=(double *)malloc(sizeof(double)*sde->dim_y);
+SDE_WA_SLTN *alloc_SDE_WA_SLTN(enum ALG alg, int mth_is, SDE_WA_SYSTEM *sde){
+  int j;
+  size_t N, d, n_stage;
+  SDE_WA_SLTN *sltn;
+
+  if (sde == NULL || sde->dim_y < 1 || sde->dim_BM < 1) return NULL;
+  if (alg != Euler_Maruyama && alg != Ninomiya_Victoir
+      && alg != Ninomiya_Ninomiya) return NULL;
+  if (alg != Euler_Maruyama && mth_is != 5 && mth_is != 7) return NULL;
+
+  N = (size_t)sde->dim_y;
+  d = (size_t)sde->dim_BM;
+  /* stages Y_1..Y_{s-1} and f(Y_0)..f(Y_{s-1}) of the RK method */
+  n_stage = (mth_is == 5) ? 11 : 17;
+
+  sltn = (SDE_WA_SLTN *)calloc(1, sizeof(SDE_WA_SLTN));
+  if (sltn == NULL) return NULL;
+  sltn->mth_is = mth_is;
+  sltn->alg = alg;
+  sltn->sde = sde;
+  sltn->initv = alloc_dvec(N);
+  sltn->destv = alloc_dvec(N);
+  sltn->drift_step_interv = alloc_dvec(N);
+  sltn->drift_corrector_matrix = (double **)calloc(N, sizeof(double *));
+  if (sltn->initv == NULL || sltn->destv == NULL
+      || sltn->drift_step_interv == NULL
+      || sltn->drift_corrector_matrix == NULL) goto nomem;
+  for (j=0; j<sde->dim_y; j++){
+    sltn->drift_corrector_matrix[j] = alloc_dvec(N);
+    if (sltn->drift_corrector_matrix[j] == NULL) goto nomem;
+  }
+
   switch (alg){
-  case 0:
-    sltn->one_step=sde_wa_em;
-    sltn->sample_pt.em=(double *)malloc(sizeof(double)*sde->dim_BM);
+  case Euler_Maruyama:
+    sltn->one_step = sde_wa_em;
+    sltn->sample_pt.em = alloc_dvec(d);
+    if (sltn->sample_pt.em == NULL) goto nomem;
     break;
-  case 1:
-    sltn->one_step=sde_wa_nv;
-    if (sltn->mth_is==5)
-      sltn->rk_step_interv=(double *)malloc(sizeof(double)*(sde->dim_y)*11);
-    else
-      sltn->rk_step_interv=(double *)malloc(sizeof(double)*(sde->dim_y)*17);
-    sltn->sample_pt.nv=(RV_NV *)malloc(sizeof(RV_NV));
-    sltn->sample_pt.nv->rv_nv_n=(double *)malloc(sizeof(double)*(sde->dim_BM));
+  case Ninomiya_Victoir:
+    sltn->one_step = sde_wa_nv;
+    sltn->rk_step_interv = alloc_dvec(N*n_stage);
+    sltn->sample_pt.nv = (RV_NV *)calloc(1, sizeof(RV_NV));
+    if (sltn->rk_step_interv == NULL || sltn->sample_pt.nv == NULL) goto nomem;
+    sltn->sample_pt.nv->rv_nv_n = alloc_dvec(d);
+    if (sltn->sample_pt.nv->rv_nv_n == NULL) goto nomem;
     break;
-  case 2:
-    sltn->one_step=sde_wa_nn;
-    if (sltn->mth_is==5)
-      sltn->rk_step_interv=(double *)malloc(sizeof(double)*(sde->dim_y)*11);
-    else
-      sltn->rk_step_interv=(double *)malloc(sizeof(double)*(sde->dim_y)*17);
-    sltn->sample_pt.nn=(double *)malloc(sizeof(double)*(2*sde->dim_BM));
-    sltn->nn_sample_pt_interv=(double *)malloc(sizeof(double)*(2*sde->dim_BM));
+  case Ninomiya_Ninomiya:
+    sltn->one_step = sde_wa_nn;
+    sltn->rk_step_interv = alloc_dvec(N*n_stage);
+    sltn->sample_pt.nn = alloc_dvec(2*d);
+    sltn->nn_sample_pt_interv = alloc_dvec(2*d);
+    if (sltn->rk_step_interv == NULL || sltn->sample_pt.nn == NULL
+        || sltn->nn_sample_pt_interv == NULL) goto nomem;
     break;
   }
   return sltn;
+
+ nomem:
+  free_SDE_WA_SLTN(sltn);
+  return NULL;
 }
 
 void free_SDE_WA_SLTN(SDE_WA_SLTN *sltn){
   int j;
+
+  if (sltn == NULL) return;
   free(sltn->initv);
   free(sltn->drift_step_interv);
   free(sltn->destv);
-  for (j=0; j<sltn->sde->dim_y;j++) free(sltn->drift_corrector_matrix[j]);
-  free(sltn->drift_corrector_matrix);
+  if (sltn->drift_corrector_matrix != NULL){
+    for (j=0; j<sltn->sde->dim_y; j++) free(sltn->drift_corrector_matrix[j]);
+    free(sltn->drift_corrector_matrix);
+  }
   switch (sltn->alg){
-  case 0:
+  case Euler_Maruyama:
     free(sltn->sample_pt.em);
     break;
-  case 1:
+  case Ninomiya_Victoir:
     free(sltn->rk_step_interv);
-    free(sltn->sample_pt.nv->rv_nv_n);
+    if (sltn->sample_pt.nv != NULL) free(sltn->sample_pt.nv->rv_nv_n);
     free(sltn->sample_pt.nv);
     break;
-  case 2:
+  case Ninomiya_Ninomiya:
     free(sltn->rk_step_interv);
     free(sltn->sample_pt.nn);
     free(sltn->nn_sample_pt_interv);
@@ -126,60 +149,68 @@ void free_SDE_WA_SLTN(SDE_WA_SLTN *sltn){
   free(sltn);
 }
 
-void Ito_to_Strt_drift(SDE_WA_SLTN *X, const double *init, double *dest){
-  
-  int i,j,k;
+/*
+ * Stratonovich drift from Ito drift:
+ *   V_0^{Str,j}(y) = V_0^{Ito,j}(y) - (1/2) sum_i sum_k V_i^k(y) dV_i^j/dy^k(y)
+ * initv and destv must not overlap X->drift_step_interv.
+ */
+int Ito_to_Strt_drift(SDE_WA_SLTN *X, const double initv[], double destv[]){
+  int i, j, k;
   double sum_tmp;
-   
-   X->sde->V[0](init, dest, X->sde->params);
+  SDE_WA_SYSTEM *sde = X->sde;
 
-  for (j=0; j<X->sde->dim_y; j++){
-
-    sum_tmp=0.0;
-    for (i=1; i<=X->sde->dim_BM; i++){
-
-      X->sde->V[i](init, X->drift_step_interv, X->sde->params);
-      X->sde->drift_corrector[i](init, X->drift_corrector_matrix, 
-				 X->sde->params);      
-      for (k=0; k<X->sde->dim_y; k++){
-	sum_tmp +=0.5*X->drift_step_interv[k]*(X->drift_corrector_matrix[j][k]);
-      } /* for (k) */
-    } /* for (i) */
-    dest[j]=dest[j]-sum_tmp;
-   } /* for (j) */
-}
-
-
-
-int next_SDE_WA(SDE_WA_SLTN *X, double s, double y[], double dy[], void *rv){
-
-  int j;
-  double *sp_ptr;
-  RV_NV *nv_sp_ptr;
-
-  switch (X->alg){
-  case 0:
-    sp_ptr=(double *)rv;
-    for (j=0; j<X->sde->dim_BM; j++) X->sample_pt.em[j]=sp_ptr[j];
-    break;
-  case 1:
-    nv_sp_ptr=(RV_NV *)rv;
-    X->sample_pt.nv->rv_nv_b=nv_sp_ptr->rv_nv_b;
-    for (j=0; j<X->sde->dim_BM;j++)
-      X->sample_pt.nv->rv_nv_n[j]=nv_sp_ptr->rv_nv_n[j];
-    break;
-  case 2:
-    sp_ptr=(double *)rv;
-    for (j=0; j<2*X->sde->dim_BM; j++) X->sample_pt.nn[j]=sp_ptr[j];
-    break;
-  }
-  for (j=0; j<X->sde->dim_y; j++){
-    X->initv[j]=y[j];
-  }
-  X->one_step(X, s);
-  for (j=0; j<X->sde->dim_y; j++){
-    dy[j]=X->destv[j];
-  }
+  if (sde->V[0](initv, destv, sde->params)) return SDE_WA_EVF;
+  for (i=1; i<=sde->dim_BM; i++){
+    if (sde->drift_corrector[i] == NULL) return SDE_WA_EINVAL;
+    if (sde->V[i](initv, X->drift_step_interv, sde->params)) return SDE_WA_EVF;
+    if (sde->drift_corrector[i](initv, X->drift_corrector_matrix, sde->params))
+      return SDE_WA_EVF;
+    for (j=0; j<sde->dim_y; j++){
+      sum_tmp = 0.0;
+      for (k=0; k<sde->dim_y; k++)
+        sum_tmp += X->drift_step_interv[k]*X->drift_corrector_matrix[j][k];
+      destv[j] -= 0.5*sum_tmp;
+    } /* for (j) */
+  } /* for (i) */
   return SDE_WA_SUCCESS;
 }
 
+static int check_system(const SDE_WA_SYSTEM *sde){
+  int i;
+  for (i=0; i<=sde->dim_BM; i++)
+    if (sde->V[i] == NULL) return SDE_WA_EINVAL;
+  return SDE_WA_SUCCESS;
+}
+
+int next_SDE_WA(SDE_WA_SLTN *X, double s, double y[], double dy[], void *rv){
+  int j, status;
+  double *sp_ptr;
+  RV_NV *nv_sp_ptr;
+
+  if (X == NULL || y == NULL || dy == NULL || rv == NULL || !(s >= 0.0))
+    return SDE_WA_EINVAL;
+  if ((status = check_system(X->sde)) != SDE_WA_SUCCESS) return status;
+
+  switch (X->alg){
+  case Euler_Maruyama:
+    sp_ptr = (double *)rv;
+    for (j=0; j<X->sde->dim_BM; j++) X->sample_pt.em[j] = sp_ptr[j];
+    break;
+  case Ninomiya_Victoir:
+    nv_sp_ptr = (RV_NV *)rv;
+    if (nv_sp_ptr->rv_nv_n == NULL) return SDE_WA_EINVAL;
+    X->sample_pt.nv->rv_nv_b = nv_sp_ptr->rv_nv_b;
+    for (j=0; j<X->sde->dim_BM; j++)
+      X->sample_pt.nv->rv_nv_n[j] = nv_sp_ptr->rv_nv_n[j];
+    break;
+  case Ninomiya_Ninomiya:
+    sp_ptr = (double *)rv;
+    for (j=0; j<2*X->sde->dim_BM; j++) X->sample_pt.nn[j] = sp_ptr[j];
+    break;
+  }
+  for (j=0; j<X->sde->dim_y; j++) X->initv[j] = y[j];
+  status = X->one_step(X, s);
+  if (status != SDE_WA_SUCCESS) return status;
+  for (j=0; j<X->sde->dim_y; j++) dy[j] = X->destv[j];
+  return SDE_WA_SUCCESS;
+}
