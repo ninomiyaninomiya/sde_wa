@@ -4,7 +4,7 @@
 
 Restoration of the library published on Google Sites (2011–2023); details in
 [doc/fixes-1.1.ja.org](doc/fixes-1.1.ja.org) (Japanese). It is based
-on the version that corresponds to the manual (commit 9b15bfd, 2014-02-27).
+on the version that corresponds to the manual (commit f8a20b4, 2014-02-27).
 
 - Fixed: `alloc_SDE_WA_SYSTEM` left `exp_sV`, `drift_corrector` and
   `sde_type` uninitialised; NV tested `exp_sV[i] == NULL` on garbage unless
