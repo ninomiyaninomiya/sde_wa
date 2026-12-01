@@ -15,8 +15,8 @@ abstract: >-
   released in 2011 (version 1.0, documented in CARF-F-274), with bug fixes,
   tests and modern build files.
 version: 1.1.0
-date-released: 2026-12-02 # add in the release commit
-repository-code: "https://github.com/ninomiyaninomiya/sde_wa"   # add with the real URL
+date-released: 2026-12-02
+repository-code: "https://github.com/ninomiyaninomiya/sde_wa"
 license: LGPL-2.1-only
 keywords:
   - stochastic differential equations
