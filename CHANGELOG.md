@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-02)
 
 Restoration of the library published on Google Sites (2011–2023); details in
 [doc/fixes-1.1.ja.org](doc/fixes-1.1.ja.org) (Japanese). It is based
