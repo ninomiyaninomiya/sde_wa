@@ -5,10 +5,13 @@
 
 CC      ?= cc
 CFLAGS  ?= -O2
-CFLAGS  += -std=c99 -Wall -Wextra -pedantic
-CPPFLAGS += -Iinclude -Isrc
 AR      ?= ar
 PREFIX  ?= /usr/local
+
+# Flags the build needs.  They are kept out of CPPFLAGS and CFLAGS, which are
+# left to the user, so that "make CFLAGS=..." does not drop them.
+SDE_WA_CPPFLAGS = -Iinclude -Isrc
+SDE_WA_CFLAGS   = -std=c99 -Wall -Wextra -pedantic
 
 SRC  = src/sde_wa.c src/sde_wa_em.c src/sde_wa_nv.c src/sde_wa_nn.c src/sde_wa_butcher.c
 OBJ  = $(SRC:.c=.o)
@@ -22,10 +25,10 @@ $(LIB): $(OBJ)
 	$(AR) rcs $@ $(OBJ)
 
 src/%.o: src/%.c include/sde_wa.h include/sde_wa_errno.h $(wildcard src/*.h)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+	$(CC) $(SDE_WA_CPPFLAGS) $(CPPFLAGS) $(SDE_WA_CFLAGS) $(CFLAGS) -c $< -o $@
 
 tests/%: tests/%.c $(LIB)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $< $(LIB) -lm -o $@
+	$(CC) $(SDE_WA_CPPFLAGS) $(CPPFLAGS) $(SDE_WA_CFLAGS) $(CFLAGS) $< $(LIB) -lm -o $@
 
 check: $(TESTS)
 	@for t in $(TESTS); do ./$$t || exit 1; done

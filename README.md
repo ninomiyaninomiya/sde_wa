@@ -25,9 +25,11 @@ instead when they are known in closed form. Both the Itô and the
 Stratonovich forms are supported; the drift is converted when the user
 supplies the Jacobians of $V_1,\dots,V_d$.
 
-The library was published on Google Sites from 2011 to 2023. This repository
-restores it, with bug fixes, tests and modern build files. The API is
-compatible with version 1.0 described in the manual.
+The library was distributed as `sde_wa.tar.gz` on Google Sites from 2011 to
+2023. This repository restores it as version 1.1, with bug fixes, tests and
+modern build files; the changes from version 1.0 are listed in
+[CHANGELOG.md](CHANGELOG.md). The API is compatible with version 1.0
+described in the manual.
 
 ## Building
 
@@ -43,6 +45,9 @@ cmake --build build
 ctest --test-dir build                  # run the tests
 cmake --install build --prefix /usr/local
 ```
+
+After installation, other CMake projects can use the library through
+`find_package(sde_wa 1.1 REQUIRED)` and the target `sde_wa::sde_wa`.
 
 Or with the plain Makefile:
 
@@ -141,3 +146,7 @@ The code (the library, tests, examples, and the example programs in
 documents in `doc/` are licensed under
 [CC BY 4.0](LICENSES/CC-BY-4.0.txt); see
 [`doc/manual/LICENSE.md`](doc/manual/LICENSE.md) and [`REUSE.toml`](REUSE.toml).
+
+GSL, which the manual's example programs use, is distributed under the GNU
+General Public License, whose terms also apply when programs linked with GSL
+are distributed.

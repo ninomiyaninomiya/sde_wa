@@ -7,7 +7,16 @@ authors:
     given-names: Mariko
   - family-names: Ninomiya
     given-names: Syoiti
+abstract: >-
+  SDE_WA is a C library of higher-order weak approximation schemes for
+  stochastic differential equations (Euler-Maruyama, Ninomiya-Victoir and
+  Ninomiya-Ninomiya), intended for computing E[f(Y_T)] by Monte Carlo or
+  quasi-Monte Carlo methods. This repository restores the library first
+  released in 2011 (version 1.0, documented in CARF-F-274), with bug fixes,
+  tests and modern build files.
 version: 1.1.0
+# date-released: YYYY-MM-DD                            # add in the release commit
+# repository-code: "https://github.com/OWNER/sde_wa"   # add with the real URL
 license: LGPL-2.1-only
 keywords:
   - stochastic differential equations
@@ -26,7 +35,7 @@ preferred-citation:
     name: "Center for Advanced Research in Finance, Faculty of Economics, The University of Tokyo"
   number: "CARF-F-274"
   year: 2011
-  url: "http://EconPapers.repec.org/RePEc:cfi:fseres:cf274"
+  url: "https://econpapers.repec.org/RePEc:cfi:fseres:cf274"
 references:
   - type: article
     title: "Weak Approximation of Stochastic Differential Equations and Application to Derivative Pricing"

@@ -23,9 +23,11 @@ NV と NN に現れる常微分方程式の流れ $\exp(sV)$ は、5次または
 伊藤形式と Stratonovich 形式の両方に対応しています。$V_1,\dots,V_d$ の Jacobi 行列を
 与えれば、ドリフトは自動的に変換されます。
 
-このライブラリは 2011 年から 2023 年まで Google Sites で公開していました。この
-リポジトリはそれを復元し、バグ修正、テスト、現代的なビルド環境を加えたものです。
-API は、マニュアルに記載されている version 1.0 と互換です。
+このライブラリは 2011 年から 2023 年まで、Google Sites で `sde_wa.tar.gz` として
+公開していました。このリポジトリはそれを version 1.1 として復元し、バグ修正、テスト、
+現代的なビルド環境を加えたものです。version 1.0 からの変更点は
+[CHANGELOG.md](CHANGELOG.md)(英語)と [doc/fixes-1.1.ja.org](doc/fixes-1.1.ja.org)
+にあります。API は、マニュアルに記載されている version 1.0 と互換です。
 
 ## ビルド
 
@@ -40,6 +42,9 @@ cmake --build build
 ctest --test-dir build
 cmake --install build --prefix /usr/local
 ```
+
+インストール後は、ほかの CMake プロジェクトから `find_package(sde_wa 1.1 REQUIRED)` と
+ターゲット `sde_wa::sde_wa` で使えます。
 
 Makefile を使う場合は次のとおりです。
 
@@ -87,6 +92,15 @@ make check      # テストを実行
 研究で使う場合は、使ったスキームの論文とこのライブラリを引用してください
 ([`CITATION.cff`](CITATION.cff) を参照)。
 
+- S. Ninomiya and N. Victoir, Weak approximation of stochastic differential
+  equations and application to derivative pricing, *Applied Mathematical
+  Finance* 15(2) (2008) 107–121. doi:10.1080/13504860701413958
+- M. Ninomiya and S. Ninomiya, A new higher-order weak approximation scheme
+  for stochastic differential equations and the Runge–Kutta method,
+  *Finance and Stochastics* 13(3) (2009) 415–443. doi:10.1007/s00780-009-0101-4
+- M. Ninomiya, SDE Weak Approximation Library (SDE_WA) (version 1.0),
+  CARF Working Paper CARF-F-274, The University of Tokyo (2011).
+
 ## ライセンス
 
 Copyright (C) 2011–2026 Mariko Ninomiya and Syoiti Ninomiya.
@@ -96,3 +110,6 @@ Copyright (C) 2011–2026 Mariko Ninomiya and Syoiti Ninomiya.
 の下で配布します。マニュアルなど `doc/` の文書の本文と図は
 [CC BY 4.0](LICENSES/CC-BY-4.0.txt) で配布します。詳しくは
 [`doc/manual/LICENSE.md`](doc/manual/LICENSE.md) と [`REUSE.toml`](REUSE.toml) を見てください。
+
+なお、マニュアルのサンプルプログラムが使う GSL は GNU General Public License で
+配布されており、GSL とリンクしたプログラムを配布するときには、その条件がかかります。

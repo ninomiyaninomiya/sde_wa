@@ -25,7 +25,8 @@ target_include_directories(sde_wa
   PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 find_library(MATH_LIBRARY m)
 if(MATH_LIBRARY)
-  target_link_libraries(sde_wa PUBLIC ${MATH_LIBRARY})
+  # link by name so that the installed package does not record this machine's path to libm
+  target_link_libraries(sde_wa PUBLIC m)
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(sde_wa PRIVATE -Wall -Wextra -pedantic)
@@ -37,6 +38,14 @@ install(TARGETS sde_wa EXPORT sde_waTargets
   PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT sde_waTargets NAMESPACE sde_wa::
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sde_wa FILE sde_waConfig.cmake)
+
+# lets users write find_package(sde_wa 1.1); any 1.x >= the requested version is accepted
+include(CMakePackageConfigHelpers)
+write_basic_package_version_file(
+  ${CMAKE_CURRENT_BINARY_DIR}/sde_waConfigVersion.cmake
+  VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/sde_waConfigVersion.cmake
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sde_wa)
 
 if(SDE_WA_BUILD_TESTS)
   enable_testing()

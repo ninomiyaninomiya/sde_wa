@@ -4,7 +4,8 @@
 
 Restoration of the library published on Google Sites (2011–2023); details in
 [doc/fixes-1.1.ja.org](doc/fixes-1.1.ja.org) (Japanese). It is based
-on the version that corresponds to the manual (commit f8a20b4, 2014-02-27).
+on the version that corresponds to the manual (commit f8a20b4, 2014-02-27),
+and its numerical results are identical to those of that version.
 
 - Fixed: `alloc_SDE_WA_SYSTEM` left `exp_sV`, `drift_corrector` and
   `sde_type` uninitialised; NV tested `exp_sV[i] == NULL` on garbage unless
@@ -13,6 +14,11 @@ on the version that corresponds to the manual (commit f8a20b4, 2014-02-27).
   Stratonovich form and NV/NN with the Itô form; it is now reported as
   `SDE_WA_EINVAL`.
 - Fixed: memory allocation failures were not checked.
+- Fixed: `free_SDE_WA_SLTN` read the (possibly already freed)
+  `SDE_WA_SYSTEM`; the dimensions are now copied into the solver, and a later
+  change of `dim_y`/`dim_BM` is reported instead of overflowing buffers.
+- Fixed: unchecked size overflow in allocation; invalid coin values of NV are
+  rejected.
 - Changed: `sde_wa_butcher` returns an error code instead of calling `exit(0)`
   for an invalid Runge–Kutta order, and `alloc_SDE_WA_SLTN` rejects it.
 - Changed: non-zero return values of user functions are propagated as
@@ -33,13 +39,8 @@ on the version that corresponds to the manual (commit f8a20b4, 2014-02-27).
   evaluation.
 - Added: typed step functions `next_SDE_WA_EM/NV/NN`; `next_SDE_WA` takes
   `const` inputs and accepts `y == dy`.
-- Fixed: `free_SDE_WA_SLTN` read the (possibly already freed)
-  `SDE_WA_SYSTEM`; the dimensions are now copied into the solver, and a later
-  change of `dim_y`/`dim_BM` is reported instead of overflowing buffers.
-- Fixed: unchecked size overflow in allocation; invalid coin values of NV are
-  rejected.
-- The numerical results are identical to those of the 2014 version.
 
 ## 1.0 (2011)
 
-First public release, documented in CARF-F-274.
+First public release, documented in CARF-F-274 and distributed as
+`sde_wa.tar.gz` on Google Sites.
