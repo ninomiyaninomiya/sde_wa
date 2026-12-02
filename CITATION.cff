@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use SDE_WA, please cite the papers of the schemes you use and the library as below."
 title: "SDE_WA: SDE Weak Approximation Library"
 type: software
+doi: "10.5281/zenodo.24726476"
 authors:
   - family-names: Ninomiya
     given-names: Mariko

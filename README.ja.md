@@ -1,5 +1,7 @@
 # SDE_WA — 確率微分方程式の高次弱近似ライブラリ
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24726476.svg)](https://doi.org/10.5281/zenodo.24726476)
+
 [English README](README.md)
 
 SDE_WA は、確率微分方程式
@@ -100,6 +102,10 @@ make check      # テストを実行
   *Finance and Stochastics* 13(3) (2009) 415–443. doi:10.1007/s00780-009-0101-4
 - M. Ninomiya, SDE Weak Approximation Library (SDE_WA) (version 1.0),
   CARF Working Paper CARF-F-274, The University of Tokyo (2011).
+- M. Ninomiya and S. Ninomiya, SDE_WA: SDE Weak Approximation Library,
+  Zenodo, doi:10.5281/zenodo.24726476.
+
+最後の DOI はすべての版をまとめて指し、常に最新の版に解決されます。版ごとの DOI もあります。
 
 ## ライセンス
 
