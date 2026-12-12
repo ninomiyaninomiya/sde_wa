@@ -27,7 +27,7 @@ schemes are
 
 ## Installation
 
-Requires a C compiler, Python ≥ 3.9, NumPy and cffi. From the repository root:
+Requires a C compiler, Python ≥ 3.10, NumPy, cffi and setuptools (used by `compile_c` at run time). From the repository root:
 
 ```sh
 pip install .            # or pip install ".[test]" to run the tests

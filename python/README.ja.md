@@ -25,7 +25,7 @@ $$
 
 ## インストール
 
-C コンパイラ, Python 3.9 以上, NumPy, cffi が必要です. リポジトリのルートで
+C コンパイラ, Python 3.10 以上, NumPy, cffi, setuptools (`compile_c` が実行時に使う) が必要です. リポジトリのルートで
 
 ```sh
 pip install .            # テストも走らせるなら pip install ".[test]"

@@ -12,8 +12,9 @@ readme = "python/README.md"
 license = "LGPL-2.1-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Mariko Ninomiya" }, { name = "Syoiti Ninomiya" }]
-requires-python = ">=3.9"
-dependencies = ["cffi>=1.15", "numpy>=1.22"]
+requires-python = ">=3.10"
+# setuptools: cffi needs it to compile at run time (sde_wa.compile_c)
+dependencies = ["cffi>=1.15", "numpy>=1.22", "setuptools"]
 
 [project.optional-dependencies]
 test = ["pytest"]
