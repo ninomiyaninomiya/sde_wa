@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2011-2026 Mariko Ninomiya and Syoiti Ninomiya
+include LICENSE README.md
+include include/*.h src/*.c src/*.h
+include python/sde_wa_build.py python/sde_wa/_glue.c python/README.ja.md
+recursive-include python/tests *.py
+recursive-include python/examples *.py

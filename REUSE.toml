@@ -16,6 +16,7 @@ SPDX-License-Identifier = "LGPL-2.1-only"
 [[annotations]]
 path = ["README.md", "README.ja.md", "CHANGELOG.md", "AUTHORS", "CITATION.cff",
         "CMakeLists.txt", "examples/CMakeLists.txt", "Makefile", ".gitignore",
+        "python/README.md", "python/README.ja.md",
         ".github/**", "REUSE.toml"]
 SPDX-FileCopyrightText = "2011-2026 Mariko Ninomiya and Syoiti Ninomiya"
 SPDX-License-Identifier = "LGPL-2.1-only"

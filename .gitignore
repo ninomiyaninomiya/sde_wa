@@ -15,3 +15,9 @@ tests/test_weak_order
 *.blg
 *.dvi
 !doc/manual/sde_wa_manual_tutorial.log
+# Python binding
+__pycache__/
+*.egg-info/
+/dist/
+python/sde_wa/_sde_wa_cffi.c
+python/sde_wa/_sde_wa_cffi.*.pyd
