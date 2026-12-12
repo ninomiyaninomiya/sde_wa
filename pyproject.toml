@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: LGPL-2.1-only
+# Copyright (C) 2011-2026 Mariko Ninomiya and Syoiti Ninomiya
+[build-system]
+requires = ["setuptools>=77", "cffi>=1.15"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sde_wa"
+version = "0.1.0"
+description = "Python binding of SDE_WA: Euler-Maruyama, Ninomiya-Victoir and Ninomiya-Ninomiya weak approximation schemes for SDEs"
+readme = "python/README.md"
+license = "LGPL-2.1-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Mariko Ninomiya" }, { name = "Syoiti Ninomiya" }]
+requires-python = ">=3.9"
+dependencies = ["cffi>=1.15", "numpy>=1.22"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+numba = ["numba"]
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+packages = ["sde_wa"]
+include-package-data = false
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

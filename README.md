@@ -109,6 +109,16 @@ The `drift_corrector[i]` entries are the Jacobians $\partial V_i^j/\partial y^k$
 They are needed for the Itô form with NV or NN, and for the Stratonovich form
 with EM.
 
+## Python
+
+A prototype Python binding (cffi + NumPy) is in [`python/`](python); see
+[`python/README.md`](python/README.md). Vector fields can be Python
+callables, C source compiled at run time, or `numba.cfunc` functions.
+
+```sh
+pip install .
+```
+
 ## Documentation
 
 The LaTeX sources of the manual, the tutorial and the slides (in Japanese and

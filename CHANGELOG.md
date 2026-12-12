@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Added: prototype Python binding (`python/`, cffi + NumPy), with Python,
+  run-time compiled C and `numba.cfunc` vector fields, a C loop over paths
+  and steps, exact scheme expectations via Gauss–Hermite enumeration,
+  examples, tests and documentation in English and Japanese. The C library
+  is unchanged.
+
 ## 1.1.0 (2026-12-02)
 
 Restoration of the library published on Google Sites (2011–2023); details in

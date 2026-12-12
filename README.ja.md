@@ -83,6 +83,16 @@ make check      # テストを実行
 `drift_corrector[i]` には $\partial V_i^j/\partial y^k$ を与えます。これが必要になるのは、
 伊藤形式で NV や NN を使うときと、Stratonovich 形式で EM を使うときです。
 
+## Python
+
+cffi と NumPy による Python バインディングの試作版が [`python/`](python) にあります。
+使い方は [`python/README.ja.md`](python/README.ja.md) を見てください。ベクトル場は
+Python の関数、実行時にコンパイルする C ソース、`numba.cfunc` のいずれでも与えられます。
+
+```sh
+pip install .
+```
+
 ## ドキュメント
 
 マニュアル、チュートリアル、スライド(日本語版と英語版)の LaTeX ソースは
